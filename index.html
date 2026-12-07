@@ -25,7 +25,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#0e1612;--card:#17221c;--ink:#ece8dc;--mute:#9aa79f;--line:#2a3830;--felt:#1a5a43;--felt2:#13452f;--red:#ff7070;--acc:#d63a40;--grn:#5fd39a;--sumc:#7fd6ad;--bar:#1a5a43}
 :root[data-theme=mint]{color-scheme:light;--bg:#EEF3EC;--card:#FBFCF9;--ink:#3B302D;--mute:#7A6D67;--line:#DEE9DC;--felt:#685049;--felt2:#594842;--tile:#FBF8F1;--red:#B4544A;--acc:#685049;--grn:#5E7F57;--gold:#C9A87A;--sumc:#685049;--bar:#594842;--soft:#B7C0AF}
 :root[data-theme=maple]{color-scheme:light;--bg:#F1ECE9;--card:#FBF8F6;--ink:#1B2B2C;--mute:#6E6763;--line:#D7CCC8;--felt:#17393B;--felt2:#0F2A2C;--tile:#FBF7F2;--red:#A8463F;--acc:#17393B;--grn:#2F6B5E;--gold:#C8A96A;--sumc:#17393B;--bar:#17393B;--soft:#D7CCC8}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1612;--card:#17221c;--ink:#ece8dc;--mute:#9aa79f;--line:#2a3830;--felt:#1a5a43;--felt2:#13452f;--red:#ff7070;--acc:#d63a40;--grn:#5fd39a;--sumc:#7fd6ad;--bar:#1a5a43}}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#0e1612;--card:#17221c;--ink:#ece8dc;--mute:#9aa79f;--line:#2a3830;--felt:#1a5a43;--felt2:#13452f;--red:#ff7070;--acc:#d63a40;--grn:#5fd39a;--sumc:#7fd6ad;--bar:#1a5a43}}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
@@ -107,6 +107,7 @@ button{cursor:pointer}
   </div>
   <button class="btn main" id="newBtn">＋ 開新牌局</button>
   <div class="glist" id="glist"></div>
+  <button class="btn ghost" id="calcBtn" style="width:100%;margin-top:14px">🀄 聽牌計算器</button>
   <div class="join">
     <label class="lbl" for="joinIn">加入朋友開的牌局</label>
     <div class="jrow"><input id="joinIn" maxlength="6" autocapitalize="characters" autocomplete="off" placeholder="輸入 6 碼桌號"><button class="btn green" id="joinBtn">加入</button></div>
@@ -124,7 +125,7 @@ button{cursor:pointer}
 .state{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:14px 0 10px;font-size:15px}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}
 .chip.r{background:var(--acc);color:#fff;border-color:transparent;font-weight:700}
-.table{position:relative;aspect-ratio:1/1;max-height:440px;margin:0 auto 16px;width:100%}
+.table{position:relative;aspect-ratio:1/1.18;max-height:520px;margin:6px auto 16px;width:100%}
 .felt{position:absolute;inset:18%;border-radius:22px;background:radial-gradient(circle at 40% 35%,var(--felt),var(--felt2));box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--felt2) 70%,#000),0 10px 24px rgba(0,0,0,.18);display:grid;place-items:center;text-align:center;color:#e9f6ef}
 .felt .rw{font:900 clamp(26px,8vw,40px)/1 "Noto Serif TC",serif;color:#fff}
 .felt .sub{font-size:13px;opacity:.85;margin-top:4px}
@@ -135,9 +136,34 @@ button{cursor:pointer}
 .seat .sc{font:900 clamp(18px,5.4vw,28px)/1.15 "Noto Serif TC",serif}
 .seat .sc.pos{color:#c8282e}.seat .sc.neg{color:#1f7a4f}
 .seat .dlb{position:absolute;top:-10px;right:-8px;background:var(--gold);color:#3a2600;font-size:12px;font-weight:900;border-radius:99px;padding:2px 8px;white-space:nowrap}
-.s0{left:50%;top:89%}.s1{left:82%;top:50%}.s2{left:50%;top:11%}.s3{left:18%;top:50%}
+.s0{left:50%;top:87%}.s1{left:82%;top:50%}.s2{left:50%;top:13%}.s3{left:18%;top:50%}
 @media(max-width:420px){.s1{left:82%}.s3{left:18%}.seat{width:35%;padding:8px 6px}.felt .sub{font-size:11px}}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.ingame{overflow:hidden}
+.ingame .wrap{padding:0}
+#game{position:fixed;left:0;right:0;top:var(--toph,64px);bottom:0;display:flex;flex-direction:column;z-index:1;background:var(--bg)}
+.pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pager::-webkit-scrollbar{display:none}
+.pane{flex:0 0 100%;width:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+.pin{max-width:560px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-right)) 28px max(16px,env(safe-area-inset-left))}
+.bnav{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.bnav button{background:none;border:0;display:grid;justify-items:center;gap:2px;min-height:52px;font-size:11px;font-weight:700;color:var(--mute);padding:4px 0}
+.bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bnav button[aria-current=page]{color:var(--acc)}
+.ingame #status{position:fixed;left:12px;right:12px;top:calc(var(--toph,64px) + 8px);z-index:8;margin:0;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.tai button:disabled{opacity:.3}
+.calc .hand{display:flex;flex-wrap:wrap;gap:4px;min-height:52px;padding:8px;background:var(--card);border:1px dashed var(--line);border-radius:14px}
+.calc .hand button,.calc .tl{min-width:30px;width:30px;min-height:42px;border-radius:7px;border:1px solid #cfc6aa;background:var(--tile);color:#1b2520;font:700 13px/1.05 "Noto Serif TC",serif;padding:2px 0;border-bottom:3px solid var(--felt);display:inline-grid;place-items:center}
+.calc .tl{min-height:38px;width:28px;min-width:28px;font-size:12px}
+.calc .tl .m,.calc .hand .m{color:#c8282e}
+.calc .cnt{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-weight:700}
+.calc .cnt small{color:var(--mute);font-weight:400}
+.calc .tsel button:disabled{opacity:.3}
+.cres{margin-top:16px;display:grid;gap:8px}
+.cres .ok{background:var(--felt);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700}
+.crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.crow .lb{color:var(--mute);font-size:13px}
+.crow .n{margin-left:auto;font-weight:700;white-space:nowrap}
 .tabs{display:flex;gap:2px;overflow-x:auto;margin:22px 0 10px;border-bottom:1px solid var(--line)}
 .tabs button{background:none;border:0;padding:10px 14px;min-height:44px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent;margin-bottom:-1px}
 .tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
@@ -192,7 +218,8 @@ button{cursor:pointer}
 .av{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--soft,#e8e2cf);flex:none;font-size:24px;line-height:1;vertical-align:middle}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .av.sm{width:26px;height:26px;font-size:16px}.av.lg{width:56px;height:56px;font-size:34px}
-.seat .nm{display:flex;align-items:center;justify-content:center;gap:5px}
+.seat .nm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.av.md{width:48px;height:48px;font-size:28px}
 .pick button .av{width:22px;height:22px;font-size:14px;margin-right:4px}
 .avrow{display:flex;align-items:center;gap:8px}
 .avbtn{position:relative;border:0;background:none;padding:0;border-radius:50%}
@@ -215,7 +242,7 @@ button{cursor:pointer}
 .rtool .mode button{min-height:38px;padding:0 14px;font-size:14px}
 .rt{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
 .rh,.rr{display:grid;grid-template-columns:48px repeat(4,minmax(0,1fr));align-items:center}
-.rh{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:2;background:var(--card);border-bottom:1px solid var(--line);padding:10px 0 8px}
+.rh{background:var(--card);border-bottom:1px solid var(--line);padding:10px 0 8px}
 .rh .rc{display:grid;justify-items:center;gap:2px;text-align:center}
 .rh .rc .nmx{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rh .rc .tot{font:700 18px/1.1 "Noto Sans TC",sans-serif}
@@ -242,25 +269,32 @@ button{cursor:pointer}
 .exsel{min-height:52px;width:100%;max-width:220px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:700 20px "Noto Sans TC",sans-serif}
 </style>
 <section id="game" class="hide">
-  <div class="state" id="gstate"></div>
-  <div id="banner"></div>
-  <div class="table" id="table"></div>
-  <button class="btn main" id="recBtn">記一局</button>
-  <div class="row2">
-    <button class="btn ghost" id="undoBtn">↶ 復原上一局</button>
-    <button class="btn ghost" id="copyBtn">複製戰績</button>
-    <button class="btn ghost" id="jiangBtn" style="grid-column:1/-1">開下一將（可換位、換起莊）</button>
+  <div class="pager" id="pager">
+    <div class="pane" data-pane="0"><div class="pin">
+      <div class="state" id="gstate"></div>
+      <div id="banner"></div>
+      <div class="table" id="table"></div>
+      <button class="btn main" id="recBtn">記一局</button>
+      <div class="row2">
+        <button class="btn ghost" id="undoBtn">↶ 復原上一局</button>
+        <button class="btn ghost" id="copyBtn">複製戰績</button>
+        <button class="btn ghost" id="jiangBtn" style="grid-column:1/-1">開下一將（可換位、換起莊）</button>
+      </div>
+    </div></div>
+    <div class="pane" data-pane="1"><div class="pin" id="tab-hist"></div></div>
+    <div class="pane" data-pane="2"><div class="pin" id="tab-stats"></div></div>
+    <div class="pane" data-pane="3"><div class="pin settle" id="tab-settle"></div></div>
+    <div class="pane" data-pane="4"><div class="pin" id="tab-calc"></div></div>
+    <div class="pane" data-pane="5"><div class="pin" id="tab-info"></div></div>
   </div>
-  <div class="tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="hist">紀錄</button>
-    <button role="tab" aria-selected="false" data-tab="stats">統計</button>
-    <button role="tab" aria-selected="false" data-tab="settle">結算</button>
-    <button role="tab" aria-selected="false" data-tab="info">設定</button>
-  </div>
-  <div id="tab-hist" class="hist"></div>
-  <div id="tab-stats" class="hide"></div>
-  <div id="tab-settle" class="settle hide"></div>
-  <div id="tab-info" class="hide"></div>
+  <nav class="bnav" aria-label="牌局頁面">
+    <button data-go="0"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="12" cy="12" r="3"/></svg>牌桌</button>
+    <button data-go="1"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>紀錄</button>
+    <button data-go="2"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-7"/></svg>統計</button>
+    <button data-go="3"><svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>結算</button>
+    <button data-go="4"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 8h4M10 12h4"/></svg>聽牌</button>
+    <button data-go="5"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>設定</button>
+  </nav>
 </section>
 
 <!-- ============ SHEETS ============ -->
@@ -327,6 +361,7 @@ const PRESETS=[[30,10],[50,20],[100,20],[100,30],[100,50],[200,50],[300,100],[50
 const TW=[['門清',1,1],['獨聽',1,1],['正花',1,2],['花槓',2,2],['三元刻',1,3],['圈風刻',1,1],['門風刻',1,1],['槓上開花',1,1],['海底撈月',1,1],['搶槓',1,1],['平胡',2,1],['全求人',2,1],['三暗刻',2,1],['碰碰胡',4,1],['混一色',4,1],['小三元',4,1],['四暗刻',5,1],['清一色',8,1],['大三元',8,1],['五暗刻',8,1],['小四喜',8,1],['八仙過海',8,1],['七搶一',8,1],['大四喜',16,1],['字一色',16,1],['地胡',16,1],['天胡',24,1]];
 const MIJI=['MIJI',8,1]; // 美麻：8 張以內聽牌（含天聽、地聽），不另外加台
 const US=[MIJI,...TW.filter(r=>r[0]!=='天胡')];
+const ALL=[MIJI,...TW.filter(r=>r[0]!=='地胡')]; // 台麻＋美麻合併，保留 MIJI，取消地胡、河底撈魚
 const MODES={tw:'台麻',us:'美麻'};
 const TYPES=[['ron','胡牌'],['tsumo','自摸'],['draw','流局'],['fake','詐胡']];
 const NUM='一二三四五六七八九';
@@ -338,14 +373,23 @@ const cls=n=>n>0?'pos':n<0?'neg':'';
 const canWrite=true;
 const okTable=t=>Array.isArray(t)&&t.length&&t.every(r=>Array.isArray(r)&&typeof r[0]==='string'&&isFinite(r[1]));
 const DROP=m=>r=>r[0]!=='河底撈魚'&&!(m==='us'&&r[0]==='天胡');
-function table(m,g){
-  const c=g&&g.taiCfg||{};
-  let t=okTable(c[m])?c[m]:(m==='us'?US:TW);
-  if(!(c.v>=2))t=t.filter(DROP(m));
-  return m==='us'&&!t.some(r=>r[0]==='MIJI')?[MIJI,...t]:t;
-}
+function table(){ return ALL; }
+const CONFLICTS=[
+ ['平胡',['碰碰胡','三暗刻','四暗刻','五暗刻','正花','花槓','三元刻','圈風刻','門風刻','小三元','大三元','小四喜','大四喜','字一色','混一色','八仙過海','七搶一','獨聽','全求人','槓上開花','海底撈月','天胡']],
+ ['清一色',['混一色','字一色','三元刻','圈風刻','門風刻','小三元','大三元','小四喜','大四喜']],
+ ['混一色',['字一色']],
+ ['小三元',['大三元','三元刻']],['大三元',['三元刻']],
+ ['小四喜',['大四喜','圈風刻','門風刻']],['大四喜',['圈風刻','門風刻']],
+ ['三暗刻',['四暗刻','五暗刻']],['四暗刻',['五暗刻']],
+ ['門清',['全求人']],['全求人',['獨聽','槓上開花','海底撈月','天胡','三暗刻','四暗刻','五暗刻']],
+ ['八仙過海',['正花','花槓','七搶一']],
+ ['搶槓',['槓上開花','海底撈月','天胡']],['天胡',['MIJI','槓上開花','海底撈月']],
+];
+const CONF={}; for(const [a,bs] of CONFLICTS)for(const b of bs){(CONF[a]=CONF[a]||new Set()).add(b);(CONF[b]=CONF[b]||new Set()).add(a);}
+const TYPE_BLOCK={tsumo:['搶槓','全求人'],ron:['槓上開花','海底撈月','天胡']};
+const blocked=(k,tags,t)=>(TYPE_BLOCK[t]||[]).includes(k)||Object.keys(tags).some(x=>x!==k&&CONF[x]&&CONF[x].has(k));
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-function defaultTai(){const c=LS.get('mj.tai',null)||{};const g={taiCfg:c};return {tw:table('tw',g),us:table('us',g),v:2};}
+function defaultTai(){return null;}
 const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CODECH[b%CODECH.length]).join('');
 function tileFace(t){
@@ -508,7 +552,7 @@ window.addEventListener('hashchange',route);
 $('#backBtn').onclick=()=>{location.hash='';};
 $('#joinBtn').onclick=()=>joinCode($('#joinIn').value);
 $('#joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode($('#joinIn').value);});
-$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v6）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v6）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
+$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v7）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v7）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
 renderInstall();
 
 /* ---------- scoring engine: replay every hand from the start ---------- */
@@ -583,6 +627,9 @@ function renderAll(){
   $('#roBadge').classList.add('hide');
   $('#shareBtn').classList.toggle('hide',!g);
   $('#topTitle').textContent=g?(g.name||'牌局'):'麻將計分';
+  const was=document.body.classList.contains('ingame');
+  document.body.classList.toggle('ingame',!!g); setTopH();
+  if(g&&!was)requestAnimationFrame(()=>goPane(paneIdx,false));
   $('#newBtn').classList.toggle('hide',!canWrite);
   g?renderGame(g):renderHome();
 }
@@ -594,7 +641,7 @@ function renderHome(){
   }
   el.innerHTML=games.map(g=>{
     const r=replay(g);
-    return `<button class="gcard" data-g="${esc(g.id)}"><div class="h"><b>${esc(g.name||'牌局')}</b><small>${esc(new Date(g.created||0).toLocaleDateString('zh-TW'))}・${esc(g.base)}/${esc(g.unit)}・${esc(MODES[g.mode]||'台麻')}</small></div>
+    return `<button class="gcard" data-g="${esc(g.id)}"><div class="h"><b>${esc(g.name||'牌局')}</b><small>${esc(new Date(g.created||0).toLocaleDateString('zh-TW'))}・${esc(g.base)}/${esc(g.unit)}</small></div>
     <div class="ps">${g.players.map((p,i)=>`<div><span>${esc(p)}</span><strong class="num ${cls(r.scores[i])}">${esc(fmt(r.scores[i]))}</strong></div>`).join('')}</div>
     <small>桌號 ${esc(g.id)}・第 ${r.jiang} 將・${esc(WIND[r.round%4])}風圈・已打 ${(g.hands||[]).filter(h=>h.t!=='jiang').length} 局</small></button>`;
   }).join('');
@@ -604,15 +651,13 @@ let tab='hist';
 const seatOf=(seats,p)=>seats.indexOf(p);
 function renderGame(g){
   const r=replay(g), P=g.players, done=r.round>=4;
-  $('#gstate').innerHTML=`<span class="chip r">第 ${r.jiang} 將・${esc(WIND[r.round%4])}風圈</span><span class="chip">莊：${esc(P[r.dealer])}${r.streak?` 連${r.streak}`:''}</span><span class="chip">底 ${esc(g.base)}／台 ${esc(g.unit)}</span><span class="chip">${esc(MODES[g.mode]||'台麻')}台數</span>`;
+  $('#gstate').innerHTML=`<span class="chip r">第 ${r.jiang} 將・${esc(WIND[r.round%4])}風圈</span><span class="chip">莊：${esc(P[r.dealer])}${r.streak?` 連${r.streak}`:''}</span><span class="chip">底 ${esc(g.base)}／台 ${esc(g.unit)}</span>`;
   $('#banner').innerHTML=done&&canWrite?`<div class="banner"><span>第 ${r.jiang} 將（東南西北四圈）打完了！</span><button class="btn" id="bnJ">開第 ${r.jiang+1} 將</button></div>`:done?`<div class="banner">第 ${r.jiang} 將打完了</div>`:'';
   if($('#bnJ'))$('#bnJ').onclick=()=>jiangSheet(g);
   $('#table').innerHTML=`<div class="felt"><div><div class="rw">${esc(WIND[r.round%4])}風</div><div class="sub">第 ${r.jiang} 將・第 ${r.no+1} 局</div></div></div>`+
-    r.seats.map((p,s)=>{const isD=s===r.ds;return `<div class="seat s${s} ${isD?'dl':''}"><span class="wd">${WIND[(s-r.ds+4)%4]}</span>${isD?`<span class="dlb">莊${r.streak?' 連'+r.streak:''}</span>`:''}<div class="nm">${av(g,p,'sm')}<span>${esc(P[p])}</span></div><div class="sc num ${cls(r.scores[p])}">${esc(fmt(r.scores[p]))}</div></div>`;}).join('');
+    r.seats.map((p,s)=>{const isD=s===r.ds;return `<div class="seat s${s} ${isD?'dl':''}"><span class="wd">${WIND[(s-r.ds+4)%4]}</span>${isD?`<span class="dlb">莊${r.streak?' 連'+r.streak:''}</span>`:''}<div class="nm">${av(g,p,'md')}<span>${esc(P[p])}</span></div><div class="sc num ${cls(r.scores[p])}">${esc(fmt(r.scores[p]))}</div></div>`;}).join('');
   ['recBtn','undoBtn','jiangBtn'].forEach(id=>$('#'+id).classList.toggle('hide',!canWrite));
   $('#undoBtn').disabled=!(g.hands||[]).length;
-  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
-  ['hist','stats','settle','info'].forEach(k=>$('#tab-'+k).classList.toggle('hide',k!==tab));
   renderHist(g,r); renderStats(g,r); renderSettle(g,r); renderInfo(g);
 }
 function handTitle(P,h,x){
@@ -633,7 +678,7 @@ function handCard(g,x,i){
     ${h.t==='draw'?'':`<table class="bd">${d.lines.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v} 台</td></tr>`).join('')}
       <tr class="sum"><td>牌型台數合計</td><td>${d.ht} 台</td></tr></table>
       <table class="bd">${payRows}</table>`}
-    <div class="rules" style="margin-top:6px">${esc(MODES[h.mode]||'台麻')}台數・${esc(new Date(h.ts||0).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}${h.w!=null?`・胡家門風：${wind(h.w)}`:''}</div>
+    <div class="rules" style="margin-top:6px">${esc(new Date(h.ts||0).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))}${h.w!=null?`・胡家門風：${wind(h.w)}`:''}</div>
     ${canWrite?`<button class="x" data-edit="${i}">修改這局</button>`:''}</div>`;
 }
 function cellChip(g,x,p){
@@ -727,12 +772,10 @@ function renderInfo(g){
     <b>流局</b>：${o.drawStay!==false?'莊家連莊':'莊家下莊'}
   </div>${canWrite?`<div class="row2"><button class="btn ghost" id="editBtn">修改設定</button><button class="btn ghost" id="delGame">刪除牌局</button></div><button class="btn ghost" id="leaveGame" style="width:100%">只從我的手機移除</button>`:''}
   <div class="sub2">台數表</div>
-  <div class="mode" id="infoMode">${Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${m===k}" ${canWrite?'':'disabled'}>${v}</button>`).join('')}</div>
-  <p class="rules" style="margin-top:8px">這桌記分預設用「${esc(MODES[m])}」台數，記每一局時也可以臨時切換。美麻的 MIJI：打出 8 張牌以內就聽牌算 ${esc((table('us',g).find(x=>x[0]==='MIJI')||MIJI)[1])} 台，天聽、地聽也算 MIJI，不另外加台。台數表這桌四家共用，可以按下面修改。</p>
-  <div class="scroll"><table class="stats"><thead><tr><th>牌型</th><th>台麻</th><th>美麻</th></tr></thead><tbody>
-  ${[...new Set([...table('tw',g),...table('us',g)].map(x=>x[0]))].map(k=>{const a=table('tw',g).find(x=>x[0]===k),b=table('us',g).find(x=>x[0]===k);return `<tr><td>${esc(k)}</td><td>${a?esc(a[1]):'—'}</td><td>${b?esc(b[1]):'—'}</td></tr>`;}).join('')}
-  </tbody></table></div>
-  ${canWrite?`<div class="row2"><button class="btn ghost" data-ted="tw">修改台麻台數</button><button class="btn ghost" data-ted="us">修改美麻台數</button></div>`:''}`;
+  <p class="rules" style="margin-top:0">台麻、美麻合併為一份。美麻的 MIJI：打出 8 張牌以內就聽牌（含天聽、地聽）算 ${esc(MIJI[1])} 台，不另外加台。</p>
+  <div class="scroll"><table class="stats"><thead><tr><th>牌型</th><th>台數</th></tr></thead><tbody>
+  ${ALL.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}
+  </tbody></table></div>`;
   if(canWrite){
     $('#editBtn').onclick=()=>setupSheet(g);
     $('#delGame').onclick=()=>confirmSheet(`確定刪除「${g.name||'牌局'}」？四家手機上的紀錄都會一起消失，無法復原。`,'刪除牌局',async()=>{
@@ -740,13 +783,84 @@ function renderInfo(g){
       await removeGame(g.id,true);
     });
     $('#leaveGame').onclick=()=>confirmSheet('只會從你的手機移除這桌，其他人還看得到。之後輸入桌號可以再加回來。','移除',()=>{removeGame(g.id,false);location.hash='';});
-    document.querySelectorAll('#infoMode [data-m]').forEach(b=>b.onclick=()=>{ const ng={...g,mode:b.dataset.m}; local(ng); save(ng); });
-    document.querySelectorAll('[data-ted]').forEach(b=>b.onclick=()=>taiSheet(g,b.dataset.ted));
   }
 }
 
 /* ---------- top-level buttons ---------- */
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderAll();});
+/* ---------- 聽牌計算器 ---------- */
+const tp={hand:[]}; // tile indices 0..33
+const tlFace=i=>{const t=TILES[i]; return t.length>1?`${t[0]}<br><span class="${t[1]==='萬'?'m':''}">${t[1]}</span>`:tileFace(t);};
+const cnt34=h=>{const c=new Array(34).fill(0); h.forEach(i=>c[i]++); return c;};
+function melds(c){
+  let i=0; while(i<34&&!c[i])i++; if(i===34)return true;
+  if(c[i]>=3){c[i]-=3; const ok=melds(c); c[i]+=3; if(ok)return true;}
+  if(i<27&&i%9<=6&&c[i+1]&&c[i+2]){c[i]--;c[i+1]--;c[i+2]--; const ok=melds(c); c[i]++;c[i+1]++;c[i+2]++; if(ok)return true;}
+  return false;
+}
+function isWin(c){ for(let p=0;p<34;p++)if(c[p]>=2){c[p]-=2; const ok=melds(c); c[p]+=2; if(ok)return true;} return false; }
+const near=(c,t)=>{ if(c[t])return true; if(t>=27)return false; const b=t-t%9; for(let d=-2;d<=2;d++){const u=t+d; if(u>=b&&u<b+9&&c[u])return true;} return false; };
+function waitsOf(c){ const w=[]; for(let t=0;t<34;t++){ if(c[t]>=4||!near(c,t))continue; c[t]++; if(isWin(c))w.push(t); c[t]--; } return w; }
+const left=(c,w)=>w.reduce((a,t)=>a+Math.max(0,4-c[t]),0);
+function analyse(h){
+  const n=h.length, c=cnt34(h);
+  if(n%3===1){ // 等牌
+    const w=waitsOf(c); if(w.length)return {kind:'tenpai',w,left:left(c,w)};
+    const rows=[]; const seen=new Set();
+    for(let t=0;t<34;t++){ if(c[t]>=4||!near(c,t))continue; c[t]++;
+      for(let d=0;d<34;d++){ if(!c[d]||d===t)continue; c[d]--; const ww=waitsOf(c); if(ww.length){const k=t+'-'+d; if(!seen.has(k)){seen.add(k); rows.push({t,d,w:ww,left:left(c,ww)});}} c[d]++; }
+      c[t]--; }
+    rows.sort((a,b)=>b.left-a.left||b.w.length-a.w.length);
+    return {kind:'one',rows};
+  }
+  if(n%3===2){ // 摸牌後要打一張
+    if(isWin(c))return {kind:'win'};
+    const rows=[];
+    for(let d=0;d<34;d++){ if(!c[d])continue; c[d]--; const w=waitsOf(c); if(w.length)rows.push({d,w,left:left(c,w)}); c[d]++; }
+    rows.sort((a,b)=>b.left-a.left||b.w.length-a.w.length);
+    return {kind:'discard',rows};
+  }
+  return {kind:'bad'};
+}
+function renderCalc(el){
+  const h=tp.hand.slice().sort((a,b)=>a-b), n=h.length, c=cnt34(h);
+  let res='';
+  if(n<4) res=`<p class="rules">從下面點牌加入手牌。<b>已經吃、碰、槓亮出來的牌不用輸入</b>，所以手牌可以是 16、13、10、7、4 張（等牌），或多摸一張的 17、14、11…張（看要打哪張）。</p>`;
+  else{
+    const a=analyse(h); const T=i=>`<span class="tl">${tlFace(i)}</span>`;
+    if(a.kind==='bad') res=`<p class="rules">手牌 ${n} 張還不能判斷。等牌時應該是 16、13、10、7、4 張；多摸一張時是 17、14、11、8、5 張。</p>`;
+    else if(a.kind==='win') res=`<div class="ok">🀄 這手牌已經胡了！</div>`;
+    else if(a.kind==='tenpai') res=`<div class="ok">✅ 已經聽牌！</div><div class="crow"><span class="lb">聽</span>${a.w.map(T).join('')}<span class="n">還剩 ${a.left} 張</span></div>`;
+    else if(a.kind==='discard') res=a.rows.length?`<div class="cnt">打哪一張可以聽牌 <small>依剩餘張數排序</small></div>`+a.rows.map(r=>`<div class="crow"><span class="lb">打</span>${T(r.d)}<span class="lb">聽</span>${r.w.map(T).join('')}<span class="n">剩 ${r.left} 張</span></div>`).join(''):`<p class="rules">打掉任何一張都還沒聽牌，再整理一下手牌吧。</p>`;
+    else if(a.kind==='one') res=a.rows.length?`<p class="rules" style="margin-top:0">還沒聽牌。下面是「摸進一張、打出一張」就能聽牌的組合（依剩餘張數排序）：</p>`+a.rows.slice(0,60).map(r=>`<div class="crow"><span class="lb">進</span>${T(r.t)}<span class="lb">打</span>${T(r.d)}<span class="lb">聽</span>${r.w.map(T).join('')}<span class="n">剩 ${r.left} 張</span></div>`).join('')+(a.rows.length>60?`<p class="rules">還有 ${a.rows.length-60} 種組合沒列出。</p>`:''):`<p class="rules">離聽牌還差兩張以上。</p>`;
+  }
+  el.innerHTML=`<div class="calc">
+    <div class="cnt">我的手牌 <small>${n} 張・點牌可以拿掉</small></div>
+    <div class="hand">${h.length?h.map((t,k)=>`<button data-rm="${t}" aria-label="拿掉${TILES[t]}">${tlFace(t)}</button>`).join(''):'<span class="rules" style="margin:8px">還沒有牌</span>'}</div>
+    <div class="row2"><button class="btn ghost" data-clear>清空</button><button class="btn ghost" data-undo ${n?'':'disabled'}>拿掉最後一張</button></div>
+    <div class="cnt">點牌加入 <small>同一種最多 4 張</small></div>
+    <div class="tsel">${TILES.map((t,i)=>`<button data-add="${i}" ${c[i]>=4||n>=17?'disabled':''} aria-label="加入${t}">${tlFace(i)}</button>`).join('')}</div>
+    <div class="cres">${res}</div>
+    <p class="rules">剩餘張數只扣掉你手上的牌，沒有扣掉桌上已經打出來的牌。花牌不用輸入。</p></div>`;
+  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ if(tp.hand.length<17){tp.hand.push(+b.dataset.add); renderCalc(el);} });
+  el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const k=tp.hand.indexOf(+b.dataset.rm); if(k>=0)tp.hand.splice(k,1); renderCalc(el); });
+  el.querySelector('[data-clear]').onclick=()=>{tp.hand=[]; renderCalc(el);};
+  el.querySelector('[data-undo]').onclick=()=>{tp.hand.pop(); renderCalc(el);};
+}
+renderCalc($('#tab-calc'));
+$('#calcBtn').onclick=()=>{ panel.scrollTop=0; openSheet(`<h3>聽牌計算器<button data-close aria-label="關閉">×</button></h3><div id="calcSheet"></div>`); renderCalc($('#calcSheet')); };
+
+/* ---------- swipe pages ---------- */
+let paneIdx=LS.get('mj.pane',0);
+const pager=$('#pager');
+function setTopH(){ document.documentElement.style.setProperty('--toph',$('.top').offsetHeight+'px'); }
+window.addEventListener('resize',()=>{setTopH(); if(document.body.classList.contains('ingame'))goPane(paneIdx,false);});
+function markNav(){ document.querySelectorAll('.bnav [data-go]').forEach(b=>{ if(+b.dataset.go===paneIdx)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); }
+function goPane(i,smooth=true){ paneIdx=Math.max(0,Math.min(5,i)); LS.set('mj.pane',paneIdx); markNav(); pager.scrollTo({left:paneIdx*pager.clientWidth,behavior:smooth?'smooth':'auto'}); }
+document.querySelectorAll('.bnav [data-go]').forEach(b=>b.onclick=()=>goPane(+b.dataset.go));
+let scT=null;
+pager.addEventListener('scroll',()=>{ const i=Math.round(pager.scrollLeft/Math.max(1,pager.clientWidth)); if(i!==paneIdx){paneIdx=i;LS.set('mj.pane',i);markNav();} },{passive:true});
+document.addEventListener('keydown',e=>{ if(!document.body.classList.contains('ingame')||!sheet.classList.contains('hide'))return; if(/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||''))return; if(e.key==='ArrowRight')goPane(paneIdx+1); if(e.key==='ArrowLeft')goPane(paneIdx-1); });
+markNav();
 $('#newBtn').onclick=()=>setupSheet(null);
 $('#recBtn').onclick=()=>{const g=games.find(x=>x.id===cur); if(g)recordSheet(g);};
 $('#jiangBtn').onclick=()=>{const g=games.find(x=>x.id===cur); if(g)jiangSheet(g);};
@@ -818,8 +932,6 @@ function setupSheet(g){
     <input type="file" accept="image/*" id="avFile" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true">
     <div class="err" id="avErr"></div>
     ${edit?'':`<div class="lbl">誰先當莊？</div><div class="pick" id="dPick">${[0,1,2,3].map(i=>`<button data-d="${i}" aria-pressed="${st.dealer0===i}">${esc(st.players[i]||'玩家'+(i+1))}</button>`).join('')}</div>`}
-    <div class="lbl">台數算法</div>
-    <div class="mode" id="mSel">${Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${st.mode===k}">${v}</button>`).join('')}</div>
     <div class="lbl">底／台 <small>常見組合，或自訂</small></div>
     <div class="presets">${PRESETS.map(([b,u])=>`<button data-b="${b}" data-u="${u}" aria-pressed="${st.base==b&&st.unit==u}" class="num">${b}/${u}</button>`).join('')}</div>
     <div class="custom"><label class="fld">底<input id="cBase" type="number" inputmode="numeric" min="0" value="${esc(st.base)}"></label><label class="fld">每台<input id="cUnit" type="number" inputmode="numeric" min="0" value="${esc(st.unit)}"></label></div>
@@ -838,7 +950,6 @@ function setupSheet(g){
     panel.querySelectorAll('[data-avemo]').forEach(b=>b.onclick=()=>{const i=+b.dataset.avemo, a=st.avatars[i]; const k=isEmo(a)?EMO.indexOf(a):i; st.avatars[i]=EMO[(k+1+EMO.length)%EMO.length]; draw();});
     panel.querySelectorAll('[data-avdel]').forEach(b=>b.onclick=()=>{st.avatars[+b.dataset.avdel]=null; draw();});
     panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{st.dealer0=+b.dataset.d;panel.querySelectorAll('[data-d]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
-    panel.querySelectorAll('#mSel [data-m]').forEach(b=>b.onclick=()=>{st.mode=b.dataset.m;panel.querySelectorAll('#mSel [data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
     panel.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{st.base=+b.dataset.b;st.unit=+b.dataset.u;$('#cBase').value=st.base;$('#cUnit').value=st.unit;panel.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x===b));});
     const cust=()=>{st.base=+$('#cBase').value||0;st.unit=+$('#cUnit').value||0;panel.querySelectorAll('[data-b]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b==st.base&&x.dataset.u==st.unit));};
     $('#cBase').oninput=cust; $('#cUnit').oninput=cust;
@@ -900,8 +1011,8 @@ function recordSheet(g,editIdx){
     ${needW?`<div class="lbl">誰胡牌？</div>${who('w',st.w)}`:''}
     ${needL?`<div class="lbl">${st.t==='fake'?'誰詐胡？':'誰放槍？'}</div>${who('l',st.l,st.t==='ron'?st.w:null)}`:''}
     ${needW?`<div class="lbl">胡哪一張？ <small>選填</small></div><div class="tsel">${TILES.map(t=>`<button data-tile="${t}" aria-pressed="${st.tile===t}">${t.length>1?`${t[0]}<br><span class="${t[1]==='萬'?'m':''}">${t[1]}</span>`:tileFace(t)}</button>`).join('')}</div>`:''}
-    ${hasTai&&st.t!=='fake'?`<div class="lbl" style="display:flex;justify-content:space-between;align-items:center;gap:8px">牌型台數 <div class="mode" id="rMode">${Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${st.mode===k}">${v}</button>`).join('')}</div></div>
-      <div class="tai">${T.map(([k,v,m])=>`<button data-k="${esc(k)}" data-v="${esc(v)}" data-mx="${esc(m||1)}" aria-pressed="${!!st.tags[k]}">${esc(k)}${st.tags[k]>1?' ×'+st.tags[k]:''}<i>${esc(v)} 台${k==='MIJI'?'・8張內聽':m>1?'・可疊加':''}</i></button>`).join('')}</div>`:''}
+    ${hasTai&&st.t!=='fake'?`<div class="lbl">牌型台數 <small>互相衝突的牌型會自動變灰</small></div>
+      <div class="tai">${T.map(([k,v,m])=>`<button data-k="${esc(k)}" data-v="${esc(v)}" data-mx="${esc(m||1)}" aria-pressed="${!!st.tags[k]}" ${!st.tags[k]&&blocked(k,st.tags,st.t)?'disabled':''}>${esc(k)}${st.tags[k]>1?' ×'+st.tags[k]:''}<i>${esc(v)} 台${k==='MIJI'?'・8張內聽':m>1?'・可疊加':''}</i></button>`).join('')}</div>`:''}
     ${hasTai?`<div class="lbl">${st.t==='fake'?'詐胡賠幾台？ <small>每家付 底＋台</small>':'其他加台'}</div>
       <select id="exSel" class="exsel" aria-label="${st.t==='fake'?'詐胡台數':'其他加台'}">${Array.from({length:31},(_,n)=>`<option value="${n}" ${st.extra===n?'selected':''}>${n} 台</option>`).join('')}</select>
       <div class="lbl">豹子 <small>這局的輸贏金額乘以倍數</small></div>
@@ -910,14 +1021,11 @@ function recordSheet(g,editIdx){
     <div class="fld"><label class="lbl" for="note">備註 <small>選填，例如：聽什麼、怎麼胡的</small></label><textarea id="note" maxlength="200">${esc(st.note)}</textarea></div>
     <div id="prev"></div><div class="err" id="rErr"></div>
     <button class="btn main ok" id="rOk">${editing?'儲存修改':'記下這局'}</button>`);
-    panel.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.t=b.dataset.t;if(st.t==='fake'){st.tags={};st.vals={};}draw();});
+    panel.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.t=b.dataset.t;if(st.t==='fake'){st.tags={};st.vals={};} for(const k of Object.keys(st.tags))if((TYPE_BLOCK[st.t]||[]).includes(k)){delete st.tags[k];delete st.vals[k];} draw();});
     panel.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{st.w=+b.dataset.w;if(st.l===st.w)st.l=null;draw();});
     panel.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{st.l=+b.dataset.l;draw();});
     panel.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{st.tile=st.tile===b.dataset.tile?'':b.dataset.tile;draw();});
-    panel.querySelectorAll('#rMode [data-m]').forEach(b=>b.onclick=()=>{
-      st.mode=b.dataset.m; const T2=table(st.mode,g);
-      for(const k of Object.keys(st.tags)){const x=T2.find(y=>y[0]===k); if(x)st.vals[k]=+x[1]; else {delete st.tags[k];delete st.vals[k];}}
-      draw();});
+
     panel.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,m=+b.dataset.mx||1;st.tags[k]=((st.tags[k]||0)+1)%(m+1);if(!st.tags[k]){delete st.tags[k];delete st.vals[k];}else st.vals[k]=+b.dataset.v;draw();});
     $('#note').oninput=e=>st.note=e.target.value;
     if($('#exSel'))$('#exSel').onchange=e=>{st.extra=+e.target.value;draw();};
@@ -926,12 +1034,12 @@ function recordSheet(g,editIdx){
     $('#rOk').onclick=()=>{
       if(needW&&st.w===null){$('#rErr').textContent='請選擇誰胡牌。';return;}
       if(needL&&st.l===null){$('#rErr').textContent=st.t==='fake'?'請選擇誰詐胡。':'請選擇誰放槍。';return;}
-      const h={t:st.t,ts:old?.ts||Date.now(),mode:st.mode};
+      const h={t:st.t,ts:old?.ts||Date.now()};
       if(needW)h.w=st.w; if(needL)h.l=st.l;
       if(hasTai){h.tags=st.tags;h.vals=st.vals;h.extra=st.extra; if(st.bao>1)h.bao=st.bao;}
       if(needW&&st.tile)h.tile=st.tile; if(st.note.trim())h.note=st.note.trim();
       const hands=(g.hands||[]).slice(); if(editing)hands[editIdx]=h; else hands.push(h);
-      const ng={...g,hands,mode:editing?g.mode:st.mode}; closeSheet(); local(ng); save(ng);
+      const ng={...g,hands}; closeSheet(); local(ng); save(ng);
     };
   };
   const preview=()=>{
