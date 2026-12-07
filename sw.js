@@ -1,7 +1,7 @@
 // 離線快取：app 本身先用快取開啟，背景再更新
-const CACHE = 'mj-v1';
+const CACHE = 'mj-v2';
 const SHELL = ['./', './index.html', './config.js', './manifest.json', './setup.html',
-  './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
+  './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });

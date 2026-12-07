@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>麻將計分 設定說明</title>
+<style>
+:root{--bg:#f4f1e8;--card:#fffdf6;--ink:#1b2520;--mute:#5d675f;--line:#e2ddcd;--felt:#1f6b4f;--red:#c8282e}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1612;--card:#17221c;--ink:#ece8dc;--mute:#9aa79f;--line:#2a3830;--felt:#7fd6ad;--red:#ff7070}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+main{max-width:720px;margin:0 auto;padding:28px 18px 80px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px}
+h2{font-size:21px;margin:34px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--felt)}
+h3{font-size:17px;margin:20px 0 6px;color:var(--felt)}
+p.lead{color:var(--mute);margin:0 0 18px}
+ol,ul{padding-left:1.4em}li{margin:6px 0}
+code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:14px;overflow-wrap:anywhere}
+pre{background:#14201a;color:#d8f1e3;border-radius:12px;padding:14px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+.box{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--felt);border-radius:12px;padding:12px 16px;margin:14px 0}
+.warn{border-left-color:var(--red)}
+.time{display:inline-block;font-size:13px;color:var(--mute);margin-left:6px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0}
+td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body><main>
+<h1>麻將計分 設定說明</h1>
+<p class="lead">照這份做完，你就有一個可以裝在手機上、四家同步看分數的麻將計分 app。全部免費，第一次大約 20–30 分鐘，用電腦做比較方便。</p>
+
+<div class="box"><b>只想自己一支手機記分？</b>跳過第 1 步，直接做第 2、3 步就好。不設定 Firebase 也能用，只是分數只存在那支手機，別人看不到。</div>
+
+<table>
+<tr><th>步驟</th><th>做什麼</th><th>需要</th></tr>
+<tr><td>1</td><td>建立 Firebase 雲端資料庫（四家同步用）</td><td>Google 帳號</td></tr>
+<tr><td>2</td><td>把 app 放到網路上</td><td>GitHub 帳號（免費）</td></tr>
+<tr><td>3</td><td>四個人把 app 裝到手機</td><td>手機</td></tr>
+</table>
+
+<h2>1. 建立 Firebase 雲端資料庫 <span class="time">約 10 分鐘</span></h2>
+<h3>1-1 建立專案</h3>
+<ol>
+<li>用電腦打開 <a href="https://console.firebase.google.com/">console.firebase.google.com</a>，用 Google 帳號登入。</li>
+<li>按「建立專案」（Create a project），名稱輸入例如 <code>mahjong-score</code>。</li>
+<li>Google Analytics 可以關掉，一路按「繼續」直到建立完成。</li>
+</ol>
+<h3>1-2 加入網頁應用程式，拿到設定碼</h3>
+<ol>
+<li>在專案首頁按 <b>&lt;/&gt;</b>（網頁）圖示，新增網頁應用程式，暱稱隨意。</li>
+<li>「Firebase Hosting」不用勾，按「註冊應用程式」。</li>
+<li>畫面會出現一段 <code>const firebaseConfig = { ... }</code>，把大括號裡的內容整段複製起來。</li>
+</ol>
+<h3>1-3 開啟匿名登入</h3>
+<ol>
+<li>左邊選單：「建構」→「Authentication」→「開始使用」。</li>
+<li>「登入方式」（Sign-in method）分頁 → 選「匿名」（Anonymous）→ 打開 → 儲存。</li>
+</ol>
+<p>四家不用註冊帳號，app 會自動用匿名身分連線。</p>
+<h3>1-4 建立資料庫並貼上規則</h3>
+<ol>
+<li>左邊選單：「建構」→「Firestore Database」→「建立資料庫」。</li>
+<li>地區選離你近的（在英國可選 <code>europe-west2 (London)</code>，在台灣可選 <code>asia-east1 (Taiwan)</code>），模式選「正式版模式」。</li>
+<li>建好後到「規則」（Rules）分頁，把內容全部換成下面這段，按「發布」：</li>
+</ol>
+<pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /games/{code} {
+      allow get, create, update, delete:
+        if request.auth != null &amp;&amp; code.size() == 6;
+    }
+  }
+}</pre>
+<p>這個規則的意思是：只有知道 6 碼桌號的人才能看或記那一桌，也沒辦法列出別人的牌局。</p>
+
+<h3>1-5 把設定碼貼進 app</h3>
+<ol>
+<li>用記事本（Windows）或文字編輯（Mac）打開資料夾裡的 <code>config.js</code>。</li>
+<li>把 1-2 複製的內容貼進大括號裡，記得把每行開頭的 <code>//</code> 刪掉。貼好會像這樣：</li>
+</ol>
+<pre>window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSy......",
+  authDomain: "mahjong-score.firebaseapp.com",
+  projectId: "mahjong-score",
+  storageBucket: "mahjong-score.appspot.com",
+  messagingSenderId: "1234567890",
+  appId: "1:1234567890:web:abc123"
+};</pre>
+<div class="box">這段設定碼不是密碼，放在網頁裡是正常的。真正保護資料的是上面的規則。</div>
+
+<h2>2. 把 app 放到網路上（GitHub Pages）<span class="time">約 10 分鐘</span></h2>
+<ol>
+<li>到 <a href="https://github.com/">github.com</a> 註冊免費帳號並登入。</li>
+<li>右上角「＋」→「New repository」，名稱填 <code>mahjong</code>，選 <b>Public</b>，按「Create repository」。</li>
+<li>在新頁面點「uploading an existing file」，把資料夾裡<b>所有檔案和 icons 資料夾</b>一起拖進去（<code>index.html</code> 要在最外層），按「Commit changes」。</li>
+<li>到這個 repository 的「Settings」→ 左邊「Pages」→「Branch」選 <code>main</code>、資料夾選 <code>/ (root)</code> → 「Save」。</li>
+<li>等 1–2 分鐘，重新整理頁面，上方會出現網址，例如 <code>https://你的帳號.github.io/mahjong/</code>。這就是你的 app 網址。</li>
+</ol>
+<h3>2-1 讓 Firebase 認得這個網址</h3>
+<ol>
+<li>回到 Firebase：「Authentication」→「設定」（Settings）→「已授權網域」（Authorized domains）。</li>
+<li>按「新增網域」，輸入 <code>你的帳號.github.io</code>（不用加 https 和後面的路徑）。</li>
+</ol>
+<div class="box"><b>以後要更新 app</b>：在 GitHub 同一個 repository 再上傳新的檔案（同名會直接覆蓋）。手機上的 app 重新開兩次就會換成新版。</div>
+
+<h2>3. 四個人把 app 裝到手機 <span class="time">每人 1 分鐘</span></h2>
+<h3>iPhone</h3>
+<ol><li>用 <b>Safari</b> 打開 app 網址（用 LINE 內建瀏覽器開的話，先選「用 Safari 開啟」）。</li><li>按下方「分享」按鈕 → 「加入主畫面」→「新增」。</li></ol>
+<h3>Android</h3>
+<ol><li>用 <b>Chrome</b> 打開 app 網址。</li><li>首頁會出現「安裝麻將計分」按鈕，或按右上角「⋮」→「安裝應用程式」。</li></ol>
+
+<h2>開打時怎麼一起看分數</h2>
+<ol>
+<li>一個人在 app 裡「開新牌局」，設好玩家、底台和台麻／美麻。</li>
+<li>按右上角的分享鈕，會看到 <b>6 碼桌號</b>和 QR code。</li>
+<li>另外三家掃 QR code，或在首頁「加入朋友開的牌局」輸入桌號。</li>
+<li>之後誰記分都可以，四支手機會即時同步。沒網路時也能先記，連上網路後會自動補傳。</li>
+</ol>
+
+<h2>常見問題</h2>
+<h3>首頁一直寫「單機模式」</h3>
+<p><code>config.js</code> 沒貼好。檢查每行開頭的 <code>//</code> 有沒有刪掉、大括號和引號有沒有少，存檔後重新上傳到 GitHub。</p>
+<h3>出現「沒有寫入權限」或「同步失敗」</h3>
+<p>檢查 1-3 的匿名登入有沒有打開、1-4 的規則有沒有按「發布」、2-1 的網域有沒有加。</p>
+<h3>要花錢嗎？</h3>
+<p>Firebase 免費方案（Spark）每天可以讀寫數萬次，朋友打牌記分遠遠用不完。GitHub Pages 也是免費的。</p>
+<div class="box warn">桌號就像這一桌的鑰匙，知道桌號的人都能看、也能改分數，只傳給一起打牌的人就好。</div>
+</main></body>
+</html>
