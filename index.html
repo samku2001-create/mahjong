@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1f6b4f" id="themeColor">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
@@ -27,7 +27,8 @@
 :root[data-theme=maple]{color-scheme:light;--bg:#F1ECE9;--card:#FBF8F6;--ink:#1B2B2C;--mute:#6E6763;--line:#D7CCC8;--felt:#17393B;--felt2:#0F2A2C;--tile:#FBF7F2;--red:#A8463F;--acc:#17393B;--grn:#2F6B5E;--gold:#C8A96A;--sumc:#17393B;--bar:#17393B;--soft:#D7CCC8}
 @media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#0e1612;--card:#17221c;--ink:#ece8dc;--mute:#9aa79f;--line:#2a3830;--felt:#1a5a43;--felt2:#13452f;--red:#ff7070;--acc:#d63a40;--grn:#5fd39a;--sumc:#7fd6ad;--bar:#1a5a43}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation;background:linear-gradient(var(--bar) 50%,var(--card) 50%)}
+body{margin:0;min-height:100dvh;touch-action:manipulation;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -125,7 +126,7 @@ button{cursor:pointer}
 .state{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:14px 0 10px;font-size:15px}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}
 .chip.r{background:var(--acc);color:#fff;border-color:transparent;font-weight:700}
-.table{position:relative;aspect-ratio:1/1.18;max-height:520px;margin:6px auto 16px;width:100%}
+.table{position:relative;aspect-ratio:1/1.32;max-height:600px;margin:6px auto 16px;width:100%}
 .felt{position:absolute;inset:18%;border-radius:22px;background:radial-gradient(circle at 40% 35%,var(--felt),var(--felt2));box-shadow:inset 0 0 0 6px color-mix(in srgb,var(--felt2) 70%,#000),0 10px 24px rgba(0,0,0,.18);display:grid;place-items:center;text-align:center;color:#e9f6ef}
 .felt .rw{font:900 clamp(26px,8vw,40px)/1 "Noto Serif TC",serif;color:#fff}
 .felt .sub{font-size:13px;opacity:.85;margin-top:4px}
@@ -136,10 +137,10 @@ button{cursor:pointer}
 .seat .sc{font:900 clamp(18px,5.4vw,28px)/1.15 "Noto Serif TC",serif}
 .seat .sc.pos{color:#c8282e}.seat .sc.neg{color:#1f7a4f}
 .seat .dlb{position:absolute;top:-10px;right:-8px;background:var(--gold);color:#3a2600;font-size:12px;font-weight:900;border-radius:99px;padding:2px 8px;white-space:nowrap}
-.s0{left:50%;top:87%}.s1{left:82%;top:50%}.s2{left:50%;top:13%}.s3{left:18%;top:50%}
+.s0{left:50%;top:86%}.s1{left:82%;top:50%}.s2{left:50%;top:14%}.s3{left:18%;top:50%}
 @media(max-width:420px){.s1{left:82%}.s3{left:18%}.seat{width:35%;padding:8px 6px}.felt .sub{font-size:11px}}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.ingame{overflow:hidden}
+.ingame{overflow:hidden;background:var(--card)}
 .ingame .wrap{padding:0}
 #game{position:fixed;left:0;right:0;top:var(--toph,64px);bottom:0;display:flex;flex-direction:column;z-index:1;background:var(--bg)}
 .pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
@@ -160,6 +161,7 @@ button{cursor:pointer}
 .calc .cnt small{color:var(--mute);font-weight:400}
 .calc .tsel button:disabled{opacity:.3}
 .cres{margin-top:16px;display:grid;gap:8px}
+.seg.mel{grid-template-columns:repeat(5,minmax(0,1fr))}
 .cres .ok{background:var(--felt);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700}
 .crow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
 .crow .lb{color:var(--mute);font-size:13px}
@@ -212,14 +214,19 @@ button{cursor:pointer}
 .seatsel select,.fld textarea{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;width:100%;color:var(--ink)}
 .fld textarea{padding:10px;min-height:70px;font-family:inherit}
 .tsel{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}
-.tsel button{min-height:40px;border-radius:8px;border:1px solid #cfc6aa;background:var(--tile);color:#1b2520;font:700 13px/1.05 "Noto Serif TC",serif;padding:2px 0;border-bottom:3px solid #2d7a5a}
+.tsel button{aspect-ratio:3/4;border-radius:7px;border:1px solid #d8d0bb;background:#fbfaf6;padding:1px;border-bottom:3px solid var(--felt);display:grid;place-items:center}
+.tsvg{display:block;width:100%;height:100%}
+.calc .hand button svg,.calc .tl svg{width:100%;height:100%}
+.hrow .tile{width:20px;height:26px;padding:1px;vertical-align:middle;display:inline-block;background:#fbfaf6}
 .tsel button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:1px}
 .tsel .m{color:#c8282e}
 .av{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;overflow:hidden;background:var(--soft,#e8e2cf);flex:none;font-size:24px;line-height:1;vertical-align:middle}
 .av img{width:100%;height:100%;object-fit:cover;display:block}
 .av.sm{width:26px;height:26px;font-size:16px}.av.lg{width:56px;height:56px;font-size:34px}
 .seat .nm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
-.av.md{width:48px;height:48px;font-size:28px}
+.av.md{width:62px;height:62px;font-size:38px}
+.qz{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.mine{margin:16px 0 4px}.mine .pick button{min-height:64px}.mine .pick .av{width:30px;height:30px;font-size:18px;display:grid;margin:0 auto 2px}
 .pick button .av{width:22px;height:22px;font-size:14px;margin-right:4px}
 .avrow{display:flex;align-items:center;gap:8px}
 .avbtn{position:relative;border:0;background:none;padding:0;border-radius:50%}
@@ -280,6 +287,7 @@ button{cursor:pointer}
         <button class="btn ghost" id="copyBtn">複製戰績</button>
         <button class="btn ghost" id="jiangBtn" style="grid-column:1/-1">開下一將（可換位、換起莊）</button>
       </div>
+      <div class="mine"><div class="lbl">我是誰？ <small>選了之後，你會固定顯示在牌桌下方（只影響你這支手機）</small></div><div class="pick" id="mePick"></div></div>
     </div></div>
     <div class="pane" data-pane="1"><div class="pin" id="tab-hist"></div></div>
     <div class="pane" data-pane="2"><div class="pin" id="tab-stats"></div></div>
@@ -300,7 +308,7 @@ button{cursor:pointer}
 <!-- ============ SHEETS ============ -->
 <style>
 .sheet{position:fixed;inset:0;z-index:20;background:rgba(10,20,15,.5);display:flex;align-items:flex-end;justify-content:center}
-.panel{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out}
+.panel{background:var(--bg);width:100%;max-width:560px;max-height:92vh;max-height:calc(100dvh - env(safe-area-inset-top) - 14px);overflow:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease-out}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
 .panel h3{margin:0 0 12px;font:900 24px "Noto Serif TC",serif;display:flex;justify-content:space-between;align-items:center}
 .panel h3 button{background:none;border:0;font-size:28px;width:44px;height:44px;color:var(--mute)}
@@ -392,7 +400,44 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.par
 function defaultTai(){return null;}
 const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CODECH[b%CODECH.length]).join('');
-function tileFace(t){
+const TBL='#2b4c8c',TRD='#c4352d',TGN='#2e8a57';
+const NUMW='一二三四伍六七八九';
+function tileArt(i){
+  const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${c}" stroke-width="${(r*.3).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${(r*.45).toFixed(2)}" fill="none" stroke="${c}" stroke-width="${(r*.22).toFixed(2)}"/><circle cx="${x}" cy="${y}" r="${(r*.15).toFixed(2)}" fill="${c}"/>`;
+  const st=(x,y,h,c,rot=0)=>`<g transform="translate(${x} ${y}) rotate(${rot})"><rect x="-1.7" y="${-h/2}" width="3.4" height="${h}" rx="1.7" fill="${c}"/><path d="M-1.7 ${-h/4}h3.4M-1.7 ${h/4}h3.4M-1.7 0h3.4" stroke="#fbfaf6" stroke-width=".7"/></g>`;
+  const tx=(t,y,sz,c)=>`<text x="15" y="${y}" text-anchor="middle" font-family="'Noto Serif TC',serif" font-weight="900" font-size="${sz}" fill="${c}">${t}</text>`;
+  if(i<9) return tx(NUMW[i],16,13,TBL)+tx('萬',35,15,TRD);
+  if(i<18){ const n=i-8;
+    const L={1:null,2:[[15,11,4.8,TBL],[15,29,4.8,TGN]],3:[[8,9,4,TBL],[15,20,4,TRD],[22,31,4,TGN]],
+      4:[[9,12,4.3,TBL],[21,12,4.3,TGN],[9,28,4.3,TGN],[21,28,4.3,TBL]],
+      5:[[8,10,4,TBL],[22,10,4,TGN],[15,20,4,TRD],[8,30,4,TGN],[22,30,4,TBL]],
+      6:[[10,9,3.8,TGN],[20,9,3.8,TGN],[10,21,3.8,TRD],[20,21,3.8,TRD],[10,31,3.8,TRD],[20,31,3.8,TRD]],
+      7:[[7,7,3.3,TGN],[15,10,3.3,TGN],[23,13,3.3,TGN],[10,23,3.5,TRD],[20,23,3.5,TRD],[10,32,3.5,TRD],[20,32,3.5,TRD]],
+      8:[[10,7,3.3,TBL],[20,7,3.3,TBL],[10,15.3,3.3,TBL],[20,15.3,3.3,TBL],[10,23.7,3.3,TBL],[20,23.7,3.3,TBL],[10,32,3.3,TBL],[20,32,3.3,TBL]],
+      9:[[7,9,3.4,TBL],[15,9,3.4,TBL],[23,9,3.4,TBL],[7,20,3.4,TRD],[15,20,3.4,TRD],[23,20,3.4,TRD],[7,31,3.4,TGN],[15,31,3.4,TGN],[23,31,3.4,TGN]]}[n];
+    if(!L){ let p=`<circle cx="15" cy="20" r="11.5" fill="none" stroke="${TGN}" stroke-width="2"/><circle cx="15" cy="20" r="8.6" fill="none" stroke="${TGN}" stroke-width=".8"/>`;
+      for(let k=0;k<8;k++){const a=k*Math.PI/4; p+=`<circle cx="${(15+5.6*Math.cos(a)).toFixed(2)}" cy="${(20+5.6*Math.sin(a)).toFixed(2)}" r="1.8" fill="${TGN}"/>`;}
+      return p+`<circle cx="15" cy="20" r="3" fill="${TRD}"/><circle cx="15" cy="20" r="1.2" fill="#fbfaf6"/>`; }
+    return L.map(a=>dot(...a)).join(''); }
+  if(i<27){ const n=i-17;
+    if(n===1) return `<path d="M9 30c3-6 4-12 9-15 3-2 6-1 6 2-3 0-5 2-6 5l-3 8z" fill="${TGN}"/><circle cx="21" cy="14" r="3.2" fill="${TGN}"/><path d="M24 13.5l3 .8-3 .9z" fill="${TRD}"/><circle cx="21.8" cy="13.4" r=".7" fill="#fbfaf6"/><path d="M10 29l-4 6M12 30l-2 6" stroke="${TRD}" stroke-width="1.4" stroke-linecap="round"/><path d="M13 22c2 1 4 1 6-1" stroke="${TBL}" stroke-width="1.3" fill="none"/>`;
+    const L={2:[[15,11,13,TGN],[15,29,13,TGN]],3:[[15,11,13,TGN],[9,29,13,TGN],[21,29,13,TGN]],
+      4:[[10,11,13,TGN],[20,11,13,TGN],[10,29,13,TGN],[20,29,13,TGN]],
+      5:[[8,11,13,TGN],[22,11,13,TGN],[15,20,12,TRD],[8,29,13,TGN],[22,29,13,TGN]],
+      6:[[8,11,13,TGN],[15,11,13,TGN],[22,11,13,TGN],[8,29,13,TGN],[15,29,13,TGN],[22,29,13,TGN]],
+      7:[[15,8,10,TRD],[8,21,9,TGN],[15,21,9,TBL],[22,21,9,TGN],[8,32,9,TGN],[15,32,9,TBL],[22,32,9,TGN]],
+      8:[[6.5,11,13,TGN,-22],[12,11,13,TGN,22],[18,11,13,TGN,-22],[23.5,11,13,TGN,22],[6.5,29,13,TGN,22],[12,29,13,TGN,-22],[18,29,13,TGN,22],[23.5,29,13,TGN,-22]],
+      9:[[8,8,9,TBL],[15,8,9,TRD],[22,8,9,TGN],[8,20,9,TBL],[15,20,9,TRD],[22,20,9,TGN],[8,32,9,TBL],[15,32,9,TRD],[22,32,9,TGN]]}[n];
+    return L.map(a=>st(...a)).join(''); }
+  const z=i-27;
+  if(z===6) return `<rect x="5.5" y="6" width="19" height="28" rx="2.5" fill="none" stroke="${TBL}" stroke-width="2.2"/><rect x="8.5" y="9" width="13" height="22" rx="1" fill="none" stroke="${TBL}" stroke-width=".9"/>`;
+  return tx('東南西北中發'[z],28,21,z===4?TRD:z===5?TGN:TBL);
+}
+(function(){ const d=document.createElement('div'); d.style.display='none';
+  d.innerHTML=`<svg xmlns="http://www.w3.org/2000/svg">${Array.from({length:34},(_,i)=>`<symbol id="tile${i}" viewBox="0 0 30 40">${tileArt(i)}</symbol>`).join('')}</svg>`;
+  document.body.prepend(d); })();
+const tileSVG=i=>`<svg class="tsvg" viewBox="0 0 30 40" role="img" aria-label="${TILES[i]}"><use href="#tile${i}"/></svg>`;
+function tileFace(t){ const i=TILES.indexOf(t); if(i>=0)return tileSVG(i);
   if(t==='中')return '<span class="hz hz-c">中</span>';
   if(t==='發')return '<span class="hz hz-f">發</span>';
   if(t==='白')return '<span class="bai" aria-label="白板"></span>';
@@ -552,7 +597,7 @@ window.addEventListener('hashchange',route);
 $('#backBtn').onclick=()=>{location.hash='';};
 $('#joinBtn').onclick=()=>joinCode($('#joinIn').value);
 $('#joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode($('#joinIn').value);});
-$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v7）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v7）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
+$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v8）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v8）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
 renderInstall();
 
 /* ---------- scoring engine: replay every hand from the start ---------- */
@@ -651,11 +696,14 @@ let tab='hist';
 const seatOf=(seats,p)=>seats.indexOf(p);
 function renderGame(g){
   const r=replay(g), P=g.players, done=r.round>=4;
-  $('#gstate').innerHTML=`<span class="chip r">第 ${r.jiang} 將・${esc(WIND[r.round%4])}風圈</span><span class="chip">莊：${esc(P[r.dealer])}${r.streak?` 連${r.streak}`:''}</span><span class="chip">底 ${esc(g.base)}／台 ${esc(g.unit)}</span>`;
+  $('#gstate').innerHTML=`<span class="chip r">第 ${r.jiang} 將・${esc(WIND[r.round%4])}風圈</span><span class="chip">莊：${esc(P[r.dealer])}${r.streak?` 連${r.streak}`:''}</span><span class="chip">起莊：${esc(P[r.seats[r.jiangs[r.jiangs.length-1].start]])}</span><span class="chip">底 ${esc(g.base)}／台 ${esc(g.unit)}</span>`;
   $('#banner').innerHTML=done&&canWrite?`<div class="banner"><span>第 ${r.jiang} 將（東南西北四圈）打完了！</span><button class="btn" id="bnJ">開第 ${r.jiang+1} 將</button></div>`:done?`<div class="banner">第 ${r.jiang} 將打完了</div>`:'';
   if($('#bnJ'))$('#bnJ').onclick=()=>jiangSheet(g);
+  const me=LS.get('mj.me.'+g.id,-1), meSeat=me>=0?r.seats.indexOf(me):0, js=r.jiangs[r.jiangs.length-1].start;
   $('#table').innerHTML=`<div class="felt"><div><div class="rw">${esc(WIND[r.round%4])}風</div><div class="sub">第 ${r.jiang} 將・第 ${r.no+1} 局</div></div></div>`+
-    r.seats.map((p,s)=>{const isD=s===r.ds;return `<div class="seat s${s} ${isD?'dl':''}"><span class="wd">${WIND[(s-r.ds+4)%4]}</span>${isD?`<span class="dlb">莊${r.streak?' 連'+r.streak:''}</span>`:''}<div class="nm">${av(g,p,'md')}<span>${esc(P[p])}</span></div><div class="sc num ${cls(r.scores[p])}">${esc(fmt(r.scores[p]))}</div></div>`;}).join('');
+    r.seats.map((p,s)=>{const isD=s===r.ds;return `<div class="seat s${(s-Math.max(0,meSeat)+4)%4} ${isD?'dl':''}">${s===js?'<span class="qz">起莊</span>':''}<span class="wd">${WIND[(s-r.ds+4)%4]}</span>${isD?`<span class="dlb">莊${r.streak?' 連'+r.streak:''}</span>`:''}<div class="nm">${av(g,p,'md')}<span>${esc(P[p])}</span></div><div class="sc num ${cls(r.scores[p])}">${esc(fmt(r.scores[p]))}</div></div>`;}).join('');
+  $('#mePick').innerHTML=P.map((p,i)=>`<button data-me="${i}" aria-pressed="${me===i}">${av(g,i)}${esc(p)}</button>`).join('');
+  $('#mePick').querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{const i=+b.dataset.me; LS.set('mj.me.'+g.id,me===i?-1:i); renderAll();});
   ['recBtn','undoBtn','jiangBtn'].forEach(id=>$('#'+id).classList.toggle('hide',!canWrite));
   $('#undoBtn').disabled=!(g.hands||[]).length;
   renderHist(g,r); renderStats(g,r); renderSettle(g,r); renderInfo(g);
@@ -788,8 +836,8 @@ function renderInfo(g){
 
 /* ---------- top-level buttons ---------- */
 /* ---------- 聽牌計算器 ---------- */
-const tp={hand:[]}; // tile indices 0..33
-const tlFace=i=>{const t=TILES[i]; return t.length>1?`${t[0]}<br><span class="${t[1]==='萬'?'m':''}">${t[1]}</span>`:tileFace(t);};
+const tp={hand:[],melds:0}; // tile indices 0..33
+const tlFace=i=>tileSVG(i);
 const cnt34=h=>{const c=new Array(34).fill(0); h.forEach(i=>c[i]++); return c;};
 function melds(c){
   let i=0; while(i<34&&!c[i])i++; if(i===34)return true;
@@ -822,26 +870,29 @@ function analyse(h){
   return {kind:'bad'};
 }
 function renderCalc(el){
-  const h=tp.hand.slice().sort((a,b)=>a-b), n=h.length, c=cnt34(h);
-  let res='';
-  if(n<4) res=`<p class="rules">從下面點牌加入手牌。<b>已經吃、碰、槓亮出來的牌不用輸入</b>，所以手牌可以是 16、13、10、7、4 張（等牌），或多摸一張的 17、14、11…張（看要打哪張）。</p>`;
+  const h=tp.hand.slice().sort((a,b)=>a-b), n=h.length, c=cnt34(h), need=16-3*tp.melds;
+  let res=''; const T=i=>`<span class="tl">${tlFace(i)}</span>`;
+  if(n<need) res=`<p class="rules">還差 <b>${need-n}</b> 張。手牌輸入滿 ${need} 張，就會告訴你聽什麼、或摸進打出哪張能聽牌；摸牌後 ${need+1} 張則會告訴你打哪張。</p>`;
+  else if(n>need+1) res=`<p class="rules">多了 ${n-need-1} 張，請拿掉一些牌。</p>`;
   else{
-    const a=analyse(h); const T=i=>`<span class="tl">${tlFace(i)}</span>`;
-    if(a.kind==='bad') res=`<p class="rules">手牌 ${n} 張還不能判斷。等牌時應該是 16、13、10、7、4 張；多摸一張時是 17、14、11、8、5 張。</p>`;
-    else if(a.kind==='win') res=`<div class="ok">🀄 這手牌已經胡了！</div>`;
+    const a=analyse(h);
+    if(a.kind==='win') res=`<div class="ok">🀄 這手牌已經胡了！</div>`;
     else if(a.kind==='tenpai') res=`<div class="ok">✅ 已經聽牌！</div><div class="crow"><span class="lb">聽</span>${a.w.map(T).join('')}<span class="n">還剩 ${a.left} 張</span></div>`;
     else if(a.kind==='discard') res=a.rows.length?`<div class="cnt">打哪一張可以聽牌 <small>依剩餘張數排序</small></div>`+a.rows.map(r=>`<div class="crow"><span class="lb">打</span>${T(r.d)}<span class="lb">聽</span>${r.w.map(T).join('')}<span class="n">剩 ${r.left} 張</span></div>`).join(''):`<p class="rules">打掉任何一張都還沒聽牌，再整理一下手牌吧。</p>`;
     else if(a.kind==='one') res=a.rows.length?`<p class="rules" style="margin-top:0">還沒聽牌。下面是「摸進一張、打出一張」就能聽牌的組合（依剩餘張數排序）：</p>`+a.rows.slice(0,60).map(r=>`<div class="crow"><span class="lb">進</span>${T(r.t)}<span class="lb">打</span>${T(r.d)}<span class="lb">聽</span>${r.w.map(T).join('')}<span class="n">剩 ${r.left} 張</span></div>`).join('')+(a.rows.length>60?`<p class="rules">還有 ${a.rows.length-60} 種組合沒列出。</p>`:''):`<p class="rules">離聽牌還差兩張以上。</p>`;
   }
   el.innerHTML=`<div class="calc">
-    <div class="cnt">我的手牌 <small>${n} 張・點牌可以拿掉</small></div>
+    <div class="cnt">已經吃／碰／槓幾組？ <small>亮出來的牌不用輸入</small></div>
+    <div class="seg mel">${[0,1,2,3,4].map(k=>`<button data-mel="${k}" aria-pressed="${tp.melds===k}">${k?k+' 組':'沒有'}</button>`).join('')}</div>
+    <div class="cnt">我的手牌 <small>${n} / ${need} 張・點牌可以拿掉</small></div>
     <div class="hand">${h.length?h.map((t,k)=>`<button data-rm="${t}" aria-label="拿掉${TILES[t]}">${tlFace(t)}</button>`).join(''):'<span class="rules" style="margin:8px">還沒有牌</span>'}</div>
     <div class="row2"><button class="btn ghost" data-clear>清空</button><button class="btn ghost" data-undo ${n?'':'disabled'}>拿掉最後一張</button></div>
     <div class="cnt">點牌加入 <small>同一種最多 4 張</small></div>
-    <div class="tsel">${TILES.map((t,i)=>`<button data-add="${i}" ${c[i]>=4||n>=17?'disabled':''} aria-label="加入${t}">${tlFace(i)}</button>`).join('')}</div>
+    <div class="tsel">${TILES.map((t,i)=>`<button data-add="${i}" ${c[i]>=4||n>=need+1?'disabled':''} aria-label="加入${t}">${tlFace(i)}</button>`).join('')}</div>
     <div class="cres">${res}</div>
     <p class="rules">剩餘張數只扣掉你手上的牌，沒有扣掉桌上已經打出來的牌。花牌不用輸入。</p></div>`;
-  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ if(tp.hand.length<17){tp.hand.push(+b.dataset.add); renderCalc(el);} });
+  el.querySelectorAll('[data-mel]').forEach(b=>b.onclick=()=>{tp.melds=+b.dataset.mel; renderCalc(el);});
+  el.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{ if(tp.hand.length<=16-3*tp.melds){tp.hand.push(+b.dataset.add); renderCalc(el);} });
   el.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{ const k=tp.hand.indexOf(+b.dataset.rm); if(k>=0)tp.hand.splice(k,1); renderCalc(el); });
   el.querySelector('[data-clear]').onclick=()=>{tp.hand=[]; renderCalc(el);};
   el.querySelector('[data-undo]').onclick=()=>{tp.hand.pop(); renderCalc(el);};
@@ -1010,7 +1061,7 @@ function recordSheet(g,editIdx){
     <div class="seg" id="tSeg">${TYPES.map(([k,t])=>`<button data-t="${k}" aria-pressed="${st.t===k}">${t}</button>`).join('')}</div>
     ${needW?`<div class="lbl">誰胡牌？</div>${who('w',st.w)}`:''}
     ${needL?`<div class="lbl">${st.t==='fake'?'誰詐胡？':'誰放槍？'}</div>${who('l',st.l,st.t==='ron'?st.w:null)}`:''}
-    ${needW?`<div class="lbl">胡哪一張？ <small>選填</small></div><div class="tsel">${TILES.map(t=>`<button data-tile="${t}" aria-pressed="${st.tile===t}">${t.length>1?`${t[0]}<br><span class="${t[1]==='萬'?'m':''}">${t[1]}</span>`:tileFace(t)}</button>`).join('')}</div>`:''}
+    ${needW?`<div class="lbl">胡哪一張？ <small>選填</small></div><div class="tsel">${TILES.map(t=>`<button data-tile="${t}" aria-pressed="${st.tile===t}" aria-label="${t}">${tileFace(t)}</button>`).join('')}</div>`:''}
     ${hasTai&&st.t!=='fake'?`<div class="lbl">牌型台數 <small>互相衝突的牌型會自動變灰</small></div>
       <div class="tai">${T.map(([k,v,m])=>`<button data-k="${esc(k)}" data-v="${esc(v)}" data-mx="${esc(m||1)}" aria-pressed="${!!st.tags[k]}" ${!st.tags[k]&&blocked(k,st.tags,st.t)?'disabled':''}>${esc(k)}${st.tags[k]>1?' ×'+st.tags[k]:''}<i>${esc(v)} 台${k==='MIJI'?'・8張內聽':m>1?'・可疊加':''}</i></button>`).join('')}</div>`:''}
     ${hasTai?`<div class="lbl">${st.t==='fake'?'詐胡賠幾台？ <small>每家付 底＋台</small>':'其他加台'}</div>
