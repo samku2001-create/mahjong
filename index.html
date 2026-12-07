@@ -187,6 +187,10 @@ button{cursor:pointer}
 .tsel button{min-height:40px;border-radius:8px;border:1px solid #cfc6aa;background:var(--tile);color:#1b2520;font:700 13px/1.05 "Noto Serif TC",serif;padding:2px 0;border-bottom:3px solid #2d7a5a}
 .tsel button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:1px}
 .tsel .m{color:#c8282e}
+.hz{font:900 19px/1 "Noto Serif TC",serif}.hz-c{color:#c8282e}.hz-f{color:#1f7a4f}
+.bai{display:inline-block;width:13px;height:19px;border:2.5px solid #2a5fb0;border-radius:3px;vertical-align:middle;background:#fff}
+.hrow .tile .hz{font-size:13px}.hrow .tile .bai{width:9px;height:13px;border-width:2px}
+.exsel{min-height:52px;width:100%;max-width:220px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:700 20px "Noto Sans TC",sans-serif}
 </style>
 <section id="game" class="hide">
   <div class="state" id="gstate"></div>
@@ -271,9 +275,9 @@ textarea.cp{width:100%;min-height:160px;border-radius:12px;border:1.5px solid va
 {
 const WIND=['東','南','西','北'];
 const PRESETS=[[30,10],[50,20],[100,20],[100,30],[100,50],[200,50],[300,100],[500,100]];
-const TW=[['門清',1,1],['獨聽',1,1],['正花',1,2],['花槓',2,2],['三元刻',1,3],['圈風刻',1,1],['門風刻',1,1],['槓上開花',1,1],['海底撈月',1,1],['河底撈魚',1,1],['搶槓',1,1],['平胡',2,1],['全求人',2,1],['三暗刻',2,1],['碰碰胡',4,1],['混一色',4,1],['小三元',4,1],['四暗刻',5,1],['清一色',8,1],['大三元',8,1],['五暗刻',8,1],['小四喜',8,1],['八仙過海',8,1],['七搶一',8,1],['大四喜',16,1],['字一色',16,1],['地胡',16,1],['天胡',24,1]];
+const TW=[['門清',1,1],['獨聽',1,1],['正花',1,2],['花槓',2,2],['三元刻',1,3],['圈風刻',1,1],['門風刻',1,1],['槓上開花',1,1],['海底撈月',1,1],['搶槓',1,1],['平胡',2,1],['全求人',2,1],['三暗刻',2,1],['碰碰胡',4,1],['混一色',4,1],['小三元',4,1],['四暗刻',5,1],['清一色',8,1],['大三元',8,1],['五暗刻',8,1],['小四喜',8,1],['八仙過海',8,1],['七搶一',8,1],['大四喜',16,1],['字一色',16,1],['地胡',16,1],['天胡',24,1]];
 const MIJI=['MIJI',8,1]; // 美麻：8 張以內聽牌（含天聽、地聽），不另外加台
-const US=[MIJI,...TW];
+const US=[MIJI,...TW.filter(r=>r[0]!=='天胡')];
 const MODES={tw:'台麻',us:'美麻'};
 const TYPES=[['ron','胡牌'],['tsumo','自摸'],['draw','流局'],['fake','詐胡']];
 const NUM='一二三四五六七八九';
@@ -284,15 +288,23 @@ const fmt=n=>(n>0?'+':'')+n.toLocaleString('zh-TW');
 const cls=n=>n>0?'pos':n<0?'neg':'';
 const canWrite=true;
 const okTable=t=>Array.isArray(t)&&t.length&&t.every(r=>Array.isArray(r)&&typeof r[0]==='string'&&isFinite(r[1]));
+const DROP=m=>r=>r[0]!=='河底撈魚'&&!(m==='us'&&r[0]==='天胡');
 function table(m,g){
   const c=g&&g.taiCfg||{};
-  const t=okTable(c[m])?c[m]:(m==='us'?US:TW);
+  let t=okTable(c[m])?c[m]:(m==='us'?US:TW);
+  if(!(c.v>=2))t=t.filter(DROP(m));
   return m==='us'&&!t.some(r=>r[0]==='MIJI')?[MIJI,...t]:t;
 }
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
-function defaultTai(){const c=LS.get('mj.tai',null);return {tw:c&&okTable(c.tw)?c.tw:TW,us:c&&okTable(c.us)?c.us:US};}
+function defaultTai(){const c=LS.get('mj.tai',null)||{};const g={taiCfg:c};return {tw:table('tw',g),us:table('us',g),v:2};}
 const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>CODECH[b%CODECH.length]).join('');
+function tileFace(t){
+  if(t==='中')return '<span class="hz hz-c">中</span>';
+  if(t==='發')return '<span class="hz hz-f">發</span>';
+  if(t==='白')return '<span class="bai" aria-label="白板"></span>';
+  return esc(t);
+}
 const validCode=c=>/^[A-Z0-9]{6}$/.test(c);
 
 let games=[], cur=null, loaded=false;
@@ -417,7 +429,7 @@ window.addEventListener('hashchange',route);
 $('#backBtn').onclick=()=>{location.hash='';};
 $('#joinBtn').onclick=()=>joinCode($('#joinIn').value);
 $('#joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode($('#joinIn').value);});
-$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v4）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v4）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
+$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v5）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v5）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
 renderInstall();
 
 /* ---------- scoring engine: replay every hand from the start ---------- */
@@ -448,7 +460,7 @@ function items(h){ // [[name,台,count]] frozen at record time
     const v=h.vals&&h.vals[k]!=null?h.vals[k]:((TW.find(x=>x[0]===k)||[0,0])[1]);
     out.push([k,+v,c]);
   }
-  if(h.extra)out.push(['其他加台',1,h.extra]);
+  if(h.extra)out.push(['其他加台',+h.extra,1]);
   return out;
 }
 const handTai=h=>items(h).reduce((a,[,v,c])=>a+v*c,0);
@@ -538,7 +550,7 @@ function renderHist(g,r){
     const wind=p=>WIND[(ws.indexOf(p)-x.ds+4)%4];
     const brief=d.lines.map(([k,v])=>`${k} ${v}台`).join('、');
     const payRows=Object.entries(d.pay).map(([p,y])=>`<tr><td>${esc(P[p])}（${wind(+p)}${+p===x.dealer?'・莊':''}）${h.t==='fake'?'收':'付'} ${y.tai} 台</td><td>${esc((+g.base).toLocaleString('zh-TW'))} ＋ ${y.tai} × ${esc(g.unit)} ＝ <b>${esc(y.amt.toLocaleString('zh-TW'))}</b></td></tr>`).join('');
-    return `<div class="hrow"><div class="a"><b>${h.t==='jiang'?'':`#${x.no} `}${handTitle(P,h,x)}${h.tile?`<span class="tile">${esc(h.tile)}</span>`:''}</b><small>${esc(WIND[x.round%4])}風・莊 ${esc(P[x.dealer])}${x.streak?' 連'+x.streak:''}</small></div>
+    return `<div class="hrow"><div class="a"><b>${h.t==='jiang'?'':`#${x.no} `}${handTitle(P,h,x)}${h.tile?`<span class="tile">${tileFace(h.tile)}</span>`:''}</b><small>${esc(WIND[x.round%4])}風・莊 ${esc(P[x.dealer])}${x.streak?' 連'+x.streak:''}</small></div>
       ${brief?`<div class="d">${esc(brief)}</div>`:h.t==='draw'?`<div class="d">${(g.opts||{}).drawStay!==false?'莊家連莊':'莊家下莊'}</div>`:''}
       ${h.t==='draw'?'':`<div class="dl">${P.map((p,j)=>`<div><span>${esc(p)}</span><b class="num ${cls(x.deltas[j])}">${x.deltas[j]?esc(fmt(x.deltas[j])):'0'}</b></div>`).join('')}</div>`}
       ${h.note?`<div class="memo">📝 ${esc(h.note)}</div>`:''}
@@ -752,11 +764,11 @@ function recordSheet(g,editIdx){
     <div class="seg" id="tSeg">${TYPES.map(([k,t])=>`<button data-t="${k}" aria-pressed="${st.t===k}">${t}</button>`).join('')}</div>
     ${needW?`<div class="lbl">誰胡牌？</div>${who('w',st.w)}`:''}
     ${needL?`<div class="lbl">${st.t==='fake'?'誰詐胡？':'誰放槍？'}</div>${who('l',st.l,st.t==='ron'?st.w:null)}`:''}
-    ${needW?`<div class="lbl">胡哪一張？ <small>選填</small></div><div class="tsel">${TILES.map(t=>`<button data-tile="${t}" aria-pressed="${st.tile===t}">${t.length>1?`${t[0]}<br><span class="${t[1]==='萬'?'m':''}">${t[1]}</span>`:t}</button>`).join('')}</div>`:''}
+    ${needW?`<div class="lbl">胡哪一張？ <small>選填</small></div><div class="tsel">${TILES.map(t=>`<button data-tile="${t}" aria-pressed="${st.tile===t}">${t.length>1?`${t[0]}<br><span class="${t[1]==='萬'?'m':''}">${t[1]}</span>`:tileFace(t)}</button>`).join('')}</div>`:''}
     ${hasTai&&st.t!=='fake'?`<div class="lbl" style="display:flex;justify-content:space-between;align-items:center;gap:8px">牌型台數 <div class="mode" id="rMode">${Object.entries(MODES).map(([k,v])=>`<button data-m="${k}" aria-pressed="${st.mode===k}">${v}</button>`).join('')}</div></div>
       <div class="tai">${T.map(([k,v,m])=>`<button data-k="${esc(k)}" data-v="${esc(v)}" data-mx="${esc(m||1)}" aria-pressed="${!!st.tags[k]}">${esc(k)}${st.tags[k]>1?' ×'+st.tags[k]:''}<i>${esc(v)} 台${k==='MIJI'?'・8張內聽':m>1?'・可疊加':''}</i></button>`).join('')}</div>`:''}
     ${hasTai?`<div class="lbl">${st.t==='fake'?'詐胡賠幾台？ <small>每家付 底＋台</small>':'其他加台'}</div>
-      <div class="step"><button id="mi" aria-label="減一台">−</button><output id="ex">${st.extra}</output><button id="pl" aria-label="加一台">＋</button><span class="rules" style="margin:0">台</span></div>`:''}
+      <select id="exSel" class="exsel" aria-label="${st.t==='fake'?'詐胡台數':'其他加台'}">${Array.from({length:31},(_,n)=>`<option value="${n}" ${st.extra===n?'selected':''}>${n} 台</option>`).join('')}</select>`:''}
     ${st.t==='draw'?`<p class="rules">這局沒人胡牌，不用付錢。${(g.opts||{}).drawStay!==false?`莊家 ${esc(P[d])} 連莊。`:'莊家下莊。'}</p>`:''}
     <div class="fld"><label class="lbl" for="note">備註 <small>選填，例如：聽什麼、怎麼胡的</small></label><textarea id="note" maxlength="200">${esc(st.note)}</textarea></div>
     <div id="prev"></div><div class="err" id="rErr"></div>
@@ -771,7 +783,7 @@ function recordSheet(g,editIdx){
       draw();});
     panel.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,m=+b.dataset.mx||1;st.tags[k]=((st.tags[k]||0)+1)%(m+1);if(!st.tags[k]){delete st.tags[k];delete st.vals[k];}else st.vals[k]=+b.dataset.v;draw();});
     $('#note').oninput=e=>st.note=e.target.value;
-    if($('#mi')){$('#mi').onclick=()=>{st.extra=Math.max(0,st.extra-1);draw();};$('#pl').onclick=()=>{st.extra=Math.min(99,st.extra+1);draw();};}
+    if($('#exSel'))$('#exSel').onchange=e=>{st.extra=+e.target.value;draw();};
     preview();
     $('#rOk').onclick=()=>{
       if(needW&&st.w===null){$('#rErr').textContent='請選擇誰胡牌。';return;}
@@ -816,7 +828,7 @@ function taiSheet(g,m){
       const clean=rows.map(r=>[String(r[0]).trim(),+r[1]||0,+r[2]||1]).filter(r=>r[0]);
       if(new Set(clean.map(r=>r[0])).size<clean.length){$('#tErr').textContent='牌型名稱不能重複。';return;}
       if(!clean.length){$('#tErr').textContent='至少要有一種牌型。';return;}
-      const cfg={tw:table('tw',g),us:table('us',g),[m]:clean};
+      const cfg={tw:table('tw',g),us:table('us',g),[m]:clean,v:2};
       const ng={...g,taiCfg:cfg}; closeSheet(); local(ng); save(ng);
       try{localStorage.setItem('mj.tai',JSON.stringify(cfg));}catch(e){}
     };
