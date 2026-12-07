@@ -300,7 +300,7 @@ let games=[], cur=null, loaded=false;
 /* ---------- storage: Firebase (四家同步) or this phone only ---------- */
 const CFG=window.FIREBASE_CONFIG||{};
 const CLOUD=!!(CFG.apiKey&&CFG.projectId&&window.firebase);
-let fs=null; const subs={}; const cache={};
+let fs=null; const subs={}; const cache={}; const seen={}; const pending={};
 function status(msg){const s=$('#status'); s.textContent=msg||''; s.classList.toggle('hide',!msg);}
 const myCodes=()=>LS.get('mj.codes',[]);
 function addCode(c){const l=myCodes(); if(!l.includes(c)){l.unshift(c); LS.set('mj.codes',l);} if(CLOUD)watch(c);}
@@ -309,13 +309,15 @@ function publish(){
     .sort((a,b)=>(b.created||0)-(a.created||0));
   renderAll();
 }
-function local(g){ cache[g.id]=g; if(!CLOUD)LS.set('mj.g.'+g.id,g); publish(); }
+function local(g){ cache[g.id]=g; LS.set('mj.g.'+g.id,g); publish(); }
 const writing={};
 function save(g){
   const body=JSON.parse(JSON.stringify(g)); delete body.id;
   if(!CLOUD){LS.set('mj.g.'+g.id,{...body,id:g.id});return Promise.resolve(true);}
+  pending[g.id]=(pending[g.id]||0)+1;
   writing[g.id]=(writing[g.id]||Promise.resolve()).then(()=>fs.collection('games').doc(g.id).set(body)
-    .then(()=>true,e=>{status('儲存失敗：'+(e&&e.code==='permission-denied'?'沒有寫入權限，請檢查 Firebase 規則。':'請稍後再試。'));return false;}));
+    .then(()=>{status('');watch(g.id);return true;},e=>{status('儲存到雲端失敗（'+(e&&e.code||'未知錯誤')+'）。'+(e&&e.code==='permission-denied'?'請確認 Firebase 的規則已發布、匿名登入已開啟。':'請檢查網路。')+'這支手機上的紀錄還在。');return false;})
+    .finally(()=>{pending[g.id]--;}));
   return writing[g.id];
 }
 async function removeGame(code,everyone){
@@ -329,10 +331,10 @@ async function removeGame(code,everyone){
 function watch(code){
   if(subs[code]||!fs)return;
   subs[code]=fs.collection('games').doc(code).onSnapshot(s=>{
-    if(s.exists){cache[code]={...s.data(),id:code};}
-    else if(!s.metadata.fromCache){delete cache[code];}
+    if(s.exists){cache[code]={...s.data(),id:code};seen[code]=true;}
+    else if(!s.metadata.fromCache&&seen[code]&&!pending[code]){delete cache[code];}
     loaded=true; publish();
-  },e=>{status('同步失敗：'+(e&&e.code==='permission-denied'?'請檢查 Firebase 規則與匿名登入設定。':'請檢查網路。'));});
+  },e=>{ if(subs[code])delete subs[code]; status('同步失敗（'+(e&&e.code||'未知錯誤')+'）。'+(e&&e.code==='permission-denied'?'請確認 Firebase 的規則已發布、匿名登入已開啟。':'請檢查網路。'));});
 }
 async function joinCode(code){
   code=(code||'').trim().toUpperCase();
@@ -356,9 +358,10 @@ async function init(){
     firebase.initializeApp(CFG);
     fs=firebase.firestore();
     try{await fs.enablePersistence({synchronizeTabs:true});}catch(e){}
-    await firebase.auth().signInAnonymously().catch(()=>{});
-  }catch(e){status('Firebase 設定有誤，請檢查 config.js。');loaded=true;publish();return;}
+    await firebase.auth().signInAnonymously();
+  }catch(e){status('連線到 Firebase 失敗（'+(e&&e.code||e&&e.message||'未知錯誤')+'）。請確認匿名登入已開啟、已授權網域有加入 samku2001-create.github.io。');loaded=true;myCodes().forEach(c=>{const g=LS.get('mj.g.'+c,null);if(g)cache[c]={...g,id:c};});publish();return;}
   status('');
+  myCodes().forEach(c=>{const g=LS.get('mj.g.'+c,null);if(g&&!cache[c])cache[c]={...g,id:c};});
   myCodes().forEach(watch);
   if(!myCodes().length){loaded=true;}
   publish(); afterLoad();
@@ -411,7 +414,7 @@ window.addEventListener('hashchange',route);
 $('#backBtn').onclick=()=>{location.hash='';};
 $('#joinBtn').onclick=()=>joinCode($('#joinIn').value);
 $('#joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode($('#joinIn').value);});
-$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
+$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v3）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v3）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
 renderInstall();
 
 /* ---------- scoring engine: replay every hand from the start ---------- */
