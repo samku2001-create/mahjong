@@ -309,13 +309,16 @@ function publish(){
     .sort((a,b)=>(b.created||0)-(a.created||0));
   renderAll();
 }
+// Firestore 不接受「陣列裡面再放陣列」，台數表以文字存放
+function toDoc(g){const b=JSON.parse(JSON.stringify(g)); delete b.id; b.taiCfg=JSON.stringify(b.taiCfg||null); return b;}
+function fromDoc(d,code){const g={...d,id:code}; if(typeof g.taiCfg==='string'){try{g.taiCfg=JSON.parse(g.taiCfg)||undefined;}catch(e){g.taiCfg=undefined;}} return g;}
 function local(g){ cache[g.id]=g; LS.set('mj.g.'+g.id,g); publish(); }
 const writing={};
 function save(g){
   const body=JSON.parse(JSON.stringify(g)); delete body.id;
   if(!CLOUD){LS.set('mj.g.'+g.id,{...body,id:g.id});return Promise.resolve(true);}
   pending[g.id]=(pending[g.id]||0)+1;
-  writing[g.id]=(writing[g.id]||Promise.resolve()).then(()=>fs.collection('games').doc(g.id).set(body)
+  writing[g.id]=(writing[g.id]||Promise.resolve()).then(()=>Promise.resolve().then(()=>fs.collection('games').doc(g.id).set(toDoc(g)))
     .then(()=>{status('');watch(g.id);return true;},e=>{status('儲存到雲端失敗（'+(e&&e.code||'未知錯誤')+'）。'+(e&&e.code==='permission-denied'?'請確認 Firebase 的規則已發布、匿名登入已開啟。':'請檢查網路。')+'這支手機上的紀錄還在。');return false;})
     .finally(()=>{pending[g.id]--;}));
   return writing[g.id];
@@ -331,7 +334,7 @@ async function removeGame(code,everyone){
 function watch(code){
   if(subs[code]||!fs)return;
   subs[code]=fs.collection('games').doc(code).onSnapshot(s=>{
-    if(s.exists){cache[code]={...s.data(),id:code};seen[code]=true;}
+    if(s.exists){cache[code]=fromDoc(s.data(),code);seen[code]=true;}
     else if(!s.metadata.fromCache&&seen[code]&&!pending[code]){delete cache[code];}
     loaded=true; publish();
   },e=>{ if(subs[code])delete subs[code]; status('同步失敗（'+(e&&e.code||'未知錯誤')+'）。'+(e&&e.code==='permission-denied'?'請確認 Firebase 的規則已發布、匿名登入已開啟。':'請檢查網路。'));});
@@ -344,7 +347,7 @@ async function joinCode(code){
   try{
     const s=await fs.collection('games').doc(code).get();
     if(!s.exists){$('#joinErr').textContent='找不到這個桌號，請確認後再試。';return;}
-    cache[code]={...s.data(),id:code}; addCode(code); $('#joinIn').value=''; location.hash='g-'+code;
+    cache[code]=fromDoc(s.data(),code); addCode(code); $('#joinIn').value=''; location.hash='g-'+code;
   }catch(e){$('#joinErr').textContent='連不上雲端，請確認網路。';}
 }
 async function init(){
@@ -414,7 +417,7 @@ window.addEventListener('hashchange',route);
 $('#backBtn').onclick=()=>{location.hash='';};
 $('#joinBtn').onclick=()=>joinCode($('#joinIn').value);
 $('#joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode($('#joinIn').value);});
-$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v3）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v3）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
+$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v4）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v4）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
 renderInstall();
 
 /* ---------- scoring engine: replay every hand from the start ---------- */
