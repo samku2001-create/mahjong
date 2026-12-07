@@ -1,5 +1,5 @@
 // 離線快取：app 本身先用快取開啟，背景再更新
-const CACHE = 'mj-v9';
+const CACHE = 'mj-v10';
 const SHELL = ['./', './index.html', './config.js', './manifest.json', './setup.html',
   './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {

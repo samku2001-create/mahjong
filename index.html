@@ -127,7 +127,8 @@ button{cursor:pointer}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}
 .chip.r{background:var(--acc);color:#fff;border-color:transparent;font-weight:700}
 .table{position:relative;aspect-ratio:1/1.32;max-height:600px;margin:6px auto 16px;width:100%}
-.topact{margin-top:4px}.topact .btn{min-height:44px;font-size:15px}
+.topact{margin-top:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.topact .btn{min-height:44px;font-size:14px;padding:0 6px}
+.scope{display:flex;justify-content:center;margin:10px 0 0}.scope .mode button{min-height:36px;padding:0 16px;font-size:14px}
 .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:8px;text-align:center;z-index:1}
 .mid .rw{font:900 clamp(24px,7vw,34px)/1 "Noto Serif TC",serif;color:var(--ink)}
 .mid .sub{font-size:12px;color:var(--mute)}
@@ -233,6 +234,7 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 .seat .nm{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .av.md{width:62px;height:62px;font-size:38px}
 .qz{position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;white-space:nowrap}
+.rhd{display:flex;align-items:center;gap:10px}.rhd .av{width:44px;height:44px;font-size:26px}
 .mepick{grid-template-columns:repeat(2,minmax(0,1fr))}.mepick button{min-height:84px;display:grid;justify-items:center;gap:4px}.mepick .av{width:48px;height:48px;font-size:28px;margin:0}
 .mine{margin:16px 0 4px}.mine .pick button{min-height:64px}.mine .pick .av{width:30px;height:30px;font-size:18px;display:grid;margin:0 auto 2px}
 .pick button .av{width:22px;height:22px;font-size:14px;margin-right:4px}
@@ -286,13 +288,14 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 <section id="game" class="hide">
   <div class="pager" id="pager">
     <div class="pane" data-pane="0"><div class="pin">
-      <div class="row2 topact">
+      <div class="topact">
         <button class="btn ghost" id="undoBtn">↶ 復原上一局</button>
+        <button class="btn ghost" id="seatBtn">換位／起莊</button>
         <button class="btn ghost" id="jiangBtn">開下一將</button>
       </div>
+      <div class="scope"><div class="mode" id="scopeSel"><button data-sc="all">全部累計</button><button data-sc="jiang">本將分數</button></div></div>
       <div id="banner"></div>
       <div class="table" id="table"></div>
-      <p class="rules" style="text-align:center">點<b>胡牌的人</b>的頭像就能記一局</p>
     </div></div>
     <div class="pane" data-pane="1"><div class="pin" id="tab-hist"></div></div>
     <div class="pane" data-pane="2"><div class="pin" id="tab-stats"></div></div>
@@ -377,6 +380,7 @@ const US=[MIJI,...TW.filter(r=>r[0]!=='天胡')];
 const ALL=[MIJI,...TW.filter(r=>r[0]!=='地胡')]; // 台麻＋美麻合併，保留 MIJI，取消地胡、河底撈魚
 const MODES={tw:'台麻',us:'美麻'};
 const TYPES=[['ron','胡牌'],['tsumo','自摸'],['draw','流局'],['fake','詐胡']];
+const TYPES_REC=[['ron','胡牌'],['tsumo','自摸'],['fake','詐胡']];
 const NUM='一二三四五六七八九';
 const TILES=[...[...NUM].map(n=>n+'萬'),...[...NUM].map(n=>n+'筒'),...[...NUM].map(n=>n+'條'),'東','南','西','北','中','發','白'];
 const $=s=>document.querySelector(s);
@@ -602,7 +606,7 @@ window.addEventListener('hashchange',route);
 $('#backBtn').onclick=()=>{location.hash='';};
 $('#joinBtn').onclick=()=>joinCode($('#joinIn').value);
 $('#joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode($('#joinIn').value);});
-$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v9）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v9）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
+$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v10）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v10）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
 renderInstall();
 
 /* ---------- scoring engine: replay every hand from the start ---------- */
@@ -703,12 +707,15 @@ function renderGame(g){
   const r=replay(g), P=g.players, done=r.round>=4;
   $('#banner').innerHTML=done&&canWrite?`<div class="banner"><span>第 ${r.jiang} 將（東南西北四圈）打完了！</span><button class="btn" id="bnJ">開第 ${r.jiang+1} 將</button></div>`:done?`<div class="banner">第 ${r.jiang} 將打完了</div>`:'';
   if($('#bnJ'))$('#bnJ').onclick=()=>jiangSheet(g);
+  const scope=LS.get('mj.scope','all'), sc=scope==='jiang'?r.js:r.scores;
   const me=LS.get('mj.me.'+g.id,null), meSeat=(me!=null&&me>=0)?r.seats.indexOf(me):0, js=r.jiangs[r.jiangs.length-1].start;
-  $('#table').innerHTML=`<div class="mid"><div class="rw">${esc(WIND[r.round%4])}風圈</div><div class="sub">第 ${r.jiang} 將・第 ${r.no+1} 局</div><button class="drawbtn" id="drawBtn">流局</button></div>`+
-    r.seats.map((p,s)=>{const isD=s===r.ds;return `<button class="seat s${(s-Math.max(0,meSeat)+4)%4} ${isD?'dl':''}" data-win="${p}" aria-label="${esc(P[p])} 胡牌，記一局">${s===js?'<span class="qz">起莊</span>':''}<span class="wd">${WIND[(s-r.ds+4)%4]}</span>${isD?`<span class="dlb">莊${r.streak?' 連'+r.streak:''}</span>`:''}<div class="nm">${av(g,p,'md')}<span>${esc(P[p])}</span></div><div class="sc num ${cls(r.scores[p])}">${esc(fmt(r.scores[p]))}</div></button>`;}).join('');
+  $('#table').innerHTML=`<div class="mid"><div class="rw">${esc(WIND[r.round%4])}風圈</div><button class="drawbtn" id="drawBtn">流局</button></div>`+
+    r.seats.map((p,s)=>{const isD=s===r.ds;return `<button class="seat s${(s-Math.max(0,meSeat)+4)%4} ${isD?'dl':''}" data-win="${p}" aria-label="${esc(P[p])} 胡牌，記一局">${s===js?'<span class="qz">起莊</span>':''}<span class="wd">${WIND[(s-r.ds+4)%4]}</span>${isD?`<span class="dlb">莊${r.streak?' 連'+r.streak:''}</span>`:''}<div class="nm">${av(g,p,'md')}<span>${esc(P[p])}</span></div><div class="sc num ${cls(sc[p])}">${esc(fmt(sc[p]))}</div></button>`;}).join('');
+  document.querySelectorAll('#scopeSel [data-sc]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.sc===scope); b.onclick=()=>{LS.set('mj.scope',b.dataset.sc); renderAll();};});
   $('#table').querySelectorAll('[data-win]').forEach(b=>b.onclick=()=>recordSheet(g,null,+b.dataset.win));
   $('#drawBtn').onclick=()=>confirmSheet(`確定第 ${r.no+1} 局流局嗎？${(g.opts||{}).drawStay!==false?`莊家 ${P[r.dealer]} 會連莊。`:'莊家會下莊。'}`,'流局',()=>{const ng={...g,hands:[...(g.hands||[]),{t:'draw',ts:Date.now()}]}; local(ng); save(ng);});
   if(me==null||me<0) setTimeout(()=>{ if(sheet.classList.contains('hide')&&cur===g.id&&LS.get('mj.me.'+g.id,null)==null) meSheet(g); },50);
+  $('#seatBtn').onclick=()=>jiangSheet(g,true);
   ['undoBtn','jiangBtn'].forEach(id=>$('#'+id).classList.toggle('hide',!canWrite));
   $('#undoBtn').disabled=!(g.hands||[]).length;
   renderHist(g,r); renderStats(g,r); renderSettle(g,r); renderInfo(g);
@@ -824,7 +831,7 @@ function renderInfo(g){
     <b>連莊拉莊</b>：${o.streakTai!==false?'連 N 拉 N（每連一次加 2 台）':'不加台'}<br>
     <b>自摸</b>：${o.selfTai!==false?'加 1 台':'不加台'}；門清自摸 ${o.mqBonus!==false?'算 3 台':'不另加'}<br>
     <b>流局</b>：${o.drawStay!==false?'莊家連莊':'莊家下莊'}
-  </div>${canWrite?`<div class="row2"><button class="btn ghost" id="editBtn">修改設定</button><button class="btn ghost" id="delGame">刪除牌局</button></div><button class="btn ghost" id="leaveGame" style="width:100%">只從我的手機移除</button>`:''}
+  </div>${canWrite?`<div class="row2"><button class="btn ghost" id="editBtn">修改設定</button><button class="btn ghost" id="delGame">刪除牌局</button></div><button class="btn ghost" id="leaveGame" style="width:100%">只從我的手機移除</button><button class="btn ghost" id="myProf" style="width:100%;margin-top:10px">修改我的名字和頭像</button>`:''}
   <div class="sub2">台數表</div>
   <p class="rules" style="margin-top:0">台麻、美麻合併為一份。美麻的 MIJI：打出 8 張牌以內就聽牌（含天聽、地聽）算 ${esc(MIJI[1])} 台，不另外加台。</p>
   <div class="scroll"><table class="stats"><thead><tr><th>牌型</th><th>台數</th></tr></thead><tbody>
@@ -832,6 +839,7 @@ function renderInfo(g){
   </tbody></table></div>`;
   if(canWrite){
     $('#editBtn').onclick=()=>setupSheet(g);
+    $('#myProf').onclick=()=>{const me=LS.get('mj.me.'+g.id,null); if(me==null||me<0)meSheet(g); else meSheet(g,me);};
     $('#delGame').onclick=()=>confirmSheet(`確定刪除「${g.name||'牌局'}」？四家手機上的紀錄都會一起消失，無法復原。`,'刪除牌局',async()=>{
       games=games.filter(x=>x.id!==g.id); location.hash='';
       await removeGame(g.id,true);
@@ -966,16 +974,40 @@ function openSheet(html){ const y=panel.scrollTop; panel.innerHTML=html; sheet.c
 function closeSheet(){ sheet.classList.add('hide'); document.body.style.overflow=''; panel.scrollTop=0; }
 sheet.addEventListener('click',e=>{ if(e.target===sheet)closeSheet(); });
 document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('#meOk'))closeSheet(); });
-function meSheet(g){
-  panel.scrollTop=0; let pick=null;
+function meSheet(g,fixed){
+  panel.scrollTop=0; let pick=fixed??null, name='', avt=null;
+  const setPick=i=>{pick=i; name=g.players[i]; avt=(g.avatars||[])[i]||null;};
+  if(fixed!=null)setPick(fixed);
   const draw=()=>{
-    openSheet(`<h3>你是哪一位？</h3>
-    <p class="rules" style="margin-top:0">選好後，你會固定顯示在牌桌下方。<b>確認後就不能再修改</b>，只影響你這支手機。</p>
-    <div class="pick mepick">${g.players.map((p,i)=>`<button data-me="${i}" aria-pressed="${pick===i}">${av(g,i)}${esc(p)}</button>`).join('')}</div>
+    openSheet(`<h3>${fixed!=null?'我的名字和頭像':'你是哪一位？'}${fixed!=null?'<button data-close aria-label="關閉">×</button>':''}</h3>
+    ${fixed!=null?'':`<p class="rules" style="margin-top:0">選好後，你會固定顯示在牌桌下方。<b>確認後就不能再換人</b>，只影響你這支手機。</p>
+    <div class="pick mepick">${g.players.map((p,i)=>`<button data-me="${i}" aria-pressed="${pick===i}">${av(g,i)}${esc(p)}</button>`).join('')}</div>`}
+    ${pick!=null?`<div class="lbl">${fixed!=null?'':'順便改一下你的名字和頭像 <small>選填</small>'}</div>
+      <div class="avrow"><button type="button" class="avbtn" id="meAv" aria-label="拍照或選照片">${av({avatars:{[pick]:avt}},pick,'lg')}<span class="cam">＋</span></button>
+      <input id="meName" class="exsel" style="max-width:none;font-weight:500;font-size:17px" maxlength="12" value="${esc(name)}" aria-label="我的名字"></div>
+      <div class="avtools"><button type="button" id="meEmo">換表情</button>${isPhoto(avt)?'<button type="button" id="meDel">移除照片</button>':''}</div>
+      <input type="file" accept="image/*" id="meFile" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none" tabindex="-1" aria-hidden="true">`:''}
     <div class="err" id="meErr"></div>
-    <button class="btn main ok" id="meOk">確認</button>`);
-    panel.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{pick=+b.dataset.me;draw();});
-    $('#meOk').onclick=()=>{ if(pick==null){$('#meErr').textContent='請先選一位。';return;} LS.set('mj.me.'+g.id,pick); closeSheet(); renderAll(); };
+    <button class="btn main ok" id="meOk">${fixed!=null?'儲存':'確認'}</button>`);
+    panel.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>{setPick(+b.dataset.me);draw();});
+    if(pick!=null){
+      $('#meName').oninput=e=>name=e.target.value;
+      $('#meAv').onclick=()=>{$('#meFile').value='';$('#meFile').click();};
+      $('#meFile').onchange=async e=>{const f=e.target.files&&e.target.files[0]; if(!f)return; try{avt=await shrinkImage(f);draw();}catch(err){$('#meErr').textContent='這張照片讀不出來，換一張試試看。';}};
+      $('#meEmo').onclick=()=>{const k=isEmo(avt)?EMO.indexOf(avt):pick; avt=EMO[(k+1+EMO.length)%EMO.length]; draw();};
+      if($('#meDel'))$('#meDel').onclick=()=>{avt=null;draw();};
+    }
+    $('#meOk').onclick=()=>{
+      if(pick==null){$('#meErr').textContent='請先選一位。';return;}
+      const nm=(name||'').trim()||g.players[pick];
+      if(g.players.some((p,i)=>i!==pick&&p===nm)){$('#meErr').textContent='這個名字跟其他人重複了。';return;}
+      const cur0=games.find(x=>x.id===g.id)||g;
+      const avs=[...(cur0.avatars||[null,null,null,null])]; const pl=[...cur0.players];
+      const changed=pl[pick]!==nm||avs[pick]!==avt;
+      LS.set('mj.me.'+g.id,pick); closeSheet();
+      if(changed){ pl[pick]=nm; avs[pick]=(isPhoto(avt)||isEmo(avt))?avt:null; const ng={...cur0,players:pl,avatars:avs}; local(ng); save(ng); }
+      else renderAll();
+    };
   };
   draw();
 }
@@ -1037,27 +1069,33 @@ function setupSheet(g){
   draw();
 }
 
-function jiangSheet(g){
+function jiangSheet(g,editCur){
   const r=replay(g), P=g.players; panel.scrollTop=0;
-  const st={seats:r.seats.slice(), dealer0:r.ds};
+  const curStart=r.jiangs[r.jiangs.length-1].start;
+  const played=r.rows.filter(x=>x.jiang===r.jiang&&x.h.t!=='jiang').length;
+  const st={seats:r.seats.slice(), dealer0:editCur?curStart:r.ds};
   const draw=()=>{
-    openSheet(`<h3>開第 ${r.jiang+1} 將<button data-close aria-label="關閉">×</button></h3>
-    <p class="rules" style="margin-top:0">分數會延續累計，也會另外記每一將的小計。可以重新排座位、換人起莊。</p>
+    openSheet(`<h3>${editCur?'換位／換起莊':`開第 ${r.jiang+1} 將`}<button data-close aria-label="關閉">×</button></h3>
+    <p class="rules" style="margin-top:0">${editCur?`修改第 ${r.jiang} 將的座位和起莊。${played?`<b>這一將已經打了 ${played} 局，改完後這將每一局的莊家會照新的座位重新計算。</b>`:''}`:'分數會延續累計，也會另外記每一將的小計。可以重新排座位、換人起莊。'}</p>
     <div class="lbl">座位 <small>逆時針順序</small></div>
     <div class="seatsel">${[0,1,2,3].map(s=>`<label>${seatLabels[s].replace('（起莊位）','')}<select data-s="${s}">${P.map((p,i)=>`<option value="${i}" ${st.seats[s]===i?'selected':''}>${esc(p)}</option>`).join('')}</select></label>`).join('')}</div>
     <div class="row2"><button class="btn ghost" id="shuf">隨機換位</button><button class="btn ghost" id="keep">維持原位</button></div>
     <div class="lbl">誰起莊？</div>
     <div class="pick">${[0,1,2,3].map(s=>`<button data-d="${s}" aria-pressed="${st.dealer0===s}">${esc(P[st.seats[s]])}</button>`).join('')}</div>
     <div class="err" id="jErr"></div>
-    <button class="btn main ok" id="jOk">開始第 ${r.jiang+1} 將</button>`);
+    <button class="btn main ok" id="jOk">${editCur?'儲存':`開始第 ${r.jiang+1} 將`}</button>`);
     panel.querySelectorAll('[data-s]').forEach(sel=>sel.onchange=()=>{st.seats[+sel.dataset.s]=+sel.value;draw();});
     $('#shuf').onclick=()=>{for(let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[st.seats[i],st.seats[j]]=[st.seats[j],st.seats[i]];}draw();};
-    $('#keep').onclick=()=>{st.seats=r.seats.slice();st.dealer0=r.ds;draw();};
+    $('#keep').onclick=()=>{st.seats=r.seats.slice();st.dealer0=editCur?curStart:r.ds;draw();};
     panel.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{st.dealer0=+b.dataset.d;draw();});
     if(new Set(st.seats).size<4)$('#jErr').textContent='同一個人被排在兩個座位，請調整。';
     $('#jOk').onclick=()=>{
       if(new Set(st.seats).size<4){$('#jErr').textContent='同一個人被排在兩個座位，請調整。';return;}
-      const ng={...g,hands:[...(g.hands||[]),{t:'jiang',seats:st.seats.slice(),dealer0:st.dealer0,ts:Date.now()}]};
+      let ng;
+      if(editCur){ const hs=(g.hands||[]).slice(); let k=-1; hs.forEach((h,i)=>{if(h.t==='jiang')k=i;});
+        if(k<0) ng={...g,seats:st.seats.slice(),dealer0:st.dealer0};
+        else { hs[k]={...hs[k],seats:st.seats.slice(),dealer0:st.dealer0}; ng={...g,hands:hs}; } }
+      else ng={...g,hands:[...(g.hands||[]),{t:'jiang',seats:st.seats.slice(),dealer0:st.dealer0,ts:Date.now()}]};
       closeSheet(); local(ng); save(ng); window.scrollTo(0,0);
     };
   };
@@ -1073,13 +1111,14 @@ function recordSheet(g,editIdx,winner){
   const st=old?{t:old.t,w:old.w??null,l:old.l??null,tags:{...(old.tags||{})},vals:{...(old.vals||{})},extra:old.extra||0,mode:old.mode||g.mode||'tw',tile:old.tile||'',note:old.note||'',bao:old.bao||1}
     :{t:'ron',w:winner??null,l:null,tags:{},vals:{},extra:0,mode:g.mode||'tw',tile:'',note:'',bao:1};
   const wOf=p=>WIND[(seats.indexOf(p)-ds+4)%4];
+  const subj=old?(old.t==='fake'?old.l:old.w):winner;
   const draw=()=>{
     const needW=st.t==='ron'||st.t==='tsumo', needL=st.t==='ron'||st.t==='fake', hasTai=st.t!=='draw', T=table(st.mode,g);
     const who=(attr,sel,dis)=>`<div class="pick">${seats.map(p=>`<button data-${attr}="${p}" aria-pressed="${sel===p}" ${dis===p?'disabled':''}>${av(g,p)}${esc(P[p])}<span class="w">${wOf(p)}${p===d?'・莊':''}</span></button>`).join('')}</div>`;
-    openSheet(`<h3>${editing?'修改':'第 '+(r.no+1)+' 局'}<button data-close aria-label="關閉">×</button></h3>
-    <div class="seg" id="tSeg">${TYPES.map(([k,t])=>`<button data-t="${k}" aria-pressed="${st.t===k}">${t}</button>`).join('')}</div>
-    ${needW?`<div class="lbl">誰胡牌？</div>${who('w',st.w)}`:''}
-    ${needL?`<div class="lbl">${st.t==='fake'?'誰詐胡？':'誰放槍？'}</div>${who('l',st.l,st.t==='ron'?st.w:null)}`:''}
+    const segT=st.t==='draw'?TYPES:TYPES_REC;
+    openSheet(`<h3><span class="rhd">${subj!=null?av(g,subj):''}${editing?'修改・':''}${subj!=null?esc(P[subj]):'流局'}</span><button data-close aria-label="關閉">×</button></h3>
+    <div class="seg" id="tSeg" style="grid-template-columns:repeat(${segT.length},minmax(0,1fr))">${segT.map(([k,t])=>`<button data-t="${k}" aria-pressed="${st.t===k}">${t}</button>`).join('')}</div>
+    ${st.t==='ron'?`<div class="lbl">誰放槍？</div>${who('l',st.l,subj)}`:''}
     ${needW?`<div class="lbl">胡哪一張？ <small>選填</small></div><div class="tsel">${TILES.map(t=>`<button data-tile="${t}" aria-pressed="${st.tile===t}" aria-label="${t}">${tileFace(t)}</button>`).join('')}</div>`:''}
     ${hasTai&&st.t!=='fake'?`<div class="lbl">牌型台數 <small>互相衝突的牌型會自動變灰</small></div>
       <div class="tai">${T.map(([k,v,m])=>`<button data-k="${esc(k)}" data-v="${esc(v)}" data-mx="${esc(m||1)}" aria-pressed="${!!st.tags[k]}" ${!st.tags[k]&&blocked(k,st.tags,st.t)?'disabled':''}>${esc(k)}${st.tags[k]>1?' ×'+st.tags[k]:''}<i>${esc(v)} 台${k==='MIJI'?'・8張內聽':m>1?'・可疊加':''}</i></button>`).join('')}</div>`:''}
@@ -1091,7 +1130,7 @@ function recordSheet(g,editIdx,winner){
     <div class="fld"><label class="lbl" for="note">備註 <small>選填，例如：聽什麼、怎麼胡的</small></label><textarea id="note" maxlength="200">${esc(st.note)}</textarea></div>
     <div id="prev"></div><div class="err" id="rErr"></div>
     <button class="btn main ok" id="rOk">${editing?'儲存修改':'記下這局'}</button>`);
-    panel.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.t=b.dataset.t;if(st.t==='fake'){st.tags={};st.vals={};} for(const k of Object.keys(st.tags))if((TYPE_BLOCK[st.t]||[]).includes(k)){delete st.tags[k];delete st.vals[k];} draw();});
+    panel.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st.t=b.dataset.t; if(subj!=null){ if(st.t==='fake'){st.l=subj;st.w=null;} else {st.w=subj; if(st.t==='tsumo'||st.l===subj)st.l=null;} } if(st.t==='fake'){st.tags={};st.vals={};} for(const k of Object.keys(st.tags))if((TYPE_BLOCK[st.t]||[]).includes(k)){delete st.tags[k];delete st.vals[k];} draw();});
     panel.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{st.w=+b.dataset.w;if(st.l===st.w)st.l=null;draw();});
     panel.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{st.l=+b.dataset.l;draw();});
     panel.querySelectorAll('[data-tile]').forEach(b=>b.onclick=()=>{st.tile=st.tile===b.dataset.tile?'':b.dataset.tile;draw();});
