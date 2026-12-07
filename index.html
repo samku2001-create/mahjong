@@ -27,7 +27,7 @@
 :root[data-theme=maple]{color-scheme:light;--bg:#F1ECE9;--card:#FBF8F6;--ink:#1B2B2C;--mute:#6E6763;--line:#D7CCC8;--felt:#17393B;--felt2:#0F2A2C;--tile:#FBF7F2;--red:#A8463F;--acc:#17393B;--grn:#2F6B5E;--gold:#C8A96A;--sumc:#17393B;--bar:#17393B;--soft:#D7CCC8}
 @media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#0e1612;--card:#17221c;--ink:#ece8dc;--mute:#9aa79f;--line:#2a3830;--felt:#1a5a43;--felt2:#13452f;--red:#ff7070;--acc:#d63a40;--grn:#5fd39a;--sumc:#7fd6ad;--bar:#1a5a43;--soft:#2c3d34}}
 *{box-sizing:border-box;min-width:0}
-html{touch-action:manipulation;background:linear-gradient(var(--bar) 50%,var(--card) 50%)}
+html{height:100%;touch-action:manipulation;background:linear-gradient(var(--bar) 50%,var(--card) 50%)}
 body{margin:0;min-height:100dvh;touch-action:manipulation;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -148,9 +148,12 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 .s0{left:50%;top:86%}.s1{left:82%;top:50%}.s2{left:50%;top:14%}.s3{left:18%;top:50%}
 @media(max-width:420px){.s1{left:82%}.s3{left:18%}.seat{width:35%;padding:8px 6px}.felt .sub{font-size:11px}}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.ingame{overflow:hidden;background:var(--card);position:fixed;inset:0;width:100%;height:100%}
+.ingame{overflow:hidden;background:var(--card);height:100vh;height:100lvh;display:flex;flex-direction:column;min-height:0}
+.ingame .top{position:relative;flex:none}
+.ingame .wrap{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;width:100%}
+.ingame #home{display:none}
 .ingame .wrap{padding:0}
-#game{position:fixed;left:0;right:0;top:var(--toph,64px);bottom:0;display:flex;flex-direction:column;z-index:1;background:var(--bg)}
+#game{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
 .pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .pager::-webkit-scrollbar{display:none}
 .pane{flex:0 0 100%;width:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
@@ -614,7 +617,7 @@ window.addEventListener('hashchange',route);
 $('#backBtn').onclick=()=>{location.hash='';};
 $('#joinBtn').onclick=()=>joinCode($('#joinIn').value);
 $('#joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode($('#joinIn').value);});
-$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v12）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v12）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
+$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v13）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v13）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
 renderInstall();
 
 /* ---------- scoring engine: replay every hand from the start ---------- */
@@ -963,7 +966,7 @@ $('#calcBtn').onclick=()=>{ panel.scrollTop=0; openSheet(`<h3>聽牌計算器<bu
 let paneIdx=LS.get('mj.pane',0);
 const pager=$('#pager');
 function setTopH(){ document.documentElement.style.setProperty('--toph',$('.top').offsetHeight+'px'); }
-function fixViewport(){ if(!document.body.classList.contains('ingame'))return; window.scrollTo(0,0); document.documentElement.scrollTop=0; setTopH(); requestAnimationFrame(()=>goPane(paneIdx,false)); }
+function fixViewport(){ if(!document.body.classList.contains('ingame'))return; window.scrollTo(0,0); document.documentElement.scrollTop=0; document.body.scrollTop=0; setTopH(); requestAnimationFrame(()=>goPane(paneIdx,false)); }
 ['focus','pageshow','orientationchange'].forEach(ev=>window.addEventListener(ev,()=>setTimeout(fixViewport,60)));
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden)setTimeout(fixViewport,60); });
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fixViewport,60));
