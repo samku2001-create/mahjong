@@ -260,6 +260,18 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 .pnums b{display:block;font:700 34px/1.1 "Noto Sans TC",sans-serif;position:relative}
 .pnums b .cr{position:absolute;top:-6px;margin-left:4px;font-size:15px}
 .pnums span{color:var(--mute);font-size:14px}
+.more{margin-top:10px;border-top:1px dashed var(--line);padding-top:6px}
+.more summary{cursor:pointer;list-style:none;display:flex;justify-content:center;align-items:center;gap:6px;min-height:36px;font-size:13px;font-weight:700;color:var(--mute)}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"▾";transition:transform .2s}
+.more[open] summary::after{transform:rotate(180deg)}
+.rad{max-width:300px;margin:4px auto 0}
+.rad svg{width:100%;height:auto;display:block;overflow:visible}
+.rad .rg{fill:none;stroke:var(--line);stroke-width:1}
+.rad .rp{fill:var(--acc);fill-opacity:.22;stroke:var(--acc);stroke-width:2;stroke-linejoin:round}
+.rad .rd{fill:var(--acc)}
+.rad .rl{font:700 12px "Noto Sans TC",sans-serif;fill:var(--ink)}
+.rad .rv{font:500 11px "Noto Sans TC",sans-serif;fill:var(--mute)}
 .fav{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);display:grid;gap:6px}
 .fvh{font-size:12px;color:var(--mute);font-weight:700}
 .fv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -626,7 +638,7 @@ window.addEventListener('hashchange',route);
 $('#backBtn').onclick=()=>{location.hash='';};
 $('#joinBtn').onclick=()=>joinCode($('#joinIn').value);
 $('#joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode($('#joinIn').value);});
-$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v14）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v14）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
+$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v15）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v15）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
 renderInstall();
 
 /* ---------- scoring engine: replay every hand from the start ---------- */
@@ -821,18 +833,45 @@ function favRows(s){
   const row=(lb,o,cl)=>{const t=topTiles(o); return `<div class="fv"><span class="fvl ${cl}">${lb}</span>${t.length?t.map(([k,n])=>`<span class="fvt"><span class="tile">${tileFace(k)}</span><small>×${n}</small></span>`).join(''):'<span class="fvn">還沒有紀錄</span>'}</div>`;};
   return `<div class="fav"><div class="fvh">最常出現的牌</div>${row('胡',s.ronT,'w')}${row('自摸',s.tsT,'w')}${row('放槍',s.dealT,'l')}</div>`;
 }
+const moreOpen=new Set();
+const AX=['胡牌','自摸','防守','大牌','連莊','戰績'];
+function radarData(S,hands,scores){
+  const raw=S.map((s,i)=>[hands?s.win/hands:0, hands?s.ts/hands:0, hands?1-s.deal/hands:1, s.win?s.tai/s.win:0, s.streak, scores[i]]);
+  const show=S.map((s,i)=>[hands?Math.round(s.win/hands*100)+'%':'—', hands?Math.round(s.ts/hands*100)+'%':'—', hands?Math.round((1-s.deal/hands)*100)+'%':'—', s.win?(s.tai/s.win).toFixed(1)+'台':'—', '連'+s.streak, fmt(scores[i])]);
+  const norm=raw.map(()=>[]);
+  for(let k=0;k<6;k++){ const col=raw.map(v=>v[k]), mn=Math.min(...col), mxv=Math.max(...col);
+    raw.forEach((v,i)=>{ norm[i][k]=!hands?0:(mxv>mn?0.2+0.8*(v[k]-mn)/(mxv-mn):(mxv>0||k===2?0.6:0.2)); }); }
+  return {norm,show};
+}
+function radar(i,R,P){
+  const W=260,H=246,cx=W/2,cy=H/2,rad=78;
+  const pt=(k,f)=>{const a=-Math.PI/2+k*Math.PI/3; return [cx+rad*f*Math.cos(a), cy+rad*f*Math.sin(a)];};
+  const ring=f=>AX.map((_,k)=>pt(k,f).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const v=R.norm[i], poly=v.map((f,k)=>pt(k,f).map(n=>n.toFixed(1)).join(',')).join(' ');
+  const lab=AX.map((a,k)=>{const [x,y]=pt(k,1.28); const anc=Math.abs(x-cx)<4?'middle':x<cx?'end':'start';
+    return `<text x="${x.toFixed(1)}" y="${(y-2).toFixed(1)}" text-anchor="${anc}" class="rl">${a}</text><text x="${x.toFixed(1)}" y="${(y+12).toFixed(1)}" text-anchor="${anc}" class="rv">${esc(R.show[i][k])}</text>`;}).join('');
+  return `<div class="rad"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(P[i])} 的六項數據：${AX.map((a,k)=>a+' '+R.show[i][k]).join('，')}">
+    ${[1,.66,.33].map(f=>`<polygon points="${ring(f)}" class="rg"/>`).join('')}
+    ${AX.map((_,k)=>{const [x,y]=pt(k,1);return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" class="rg"/>`;}).join('')}
+    <polygon points="${poly}" class="rp"/>
+    ${v.map((f,k)=>{const [x,y]=pt(k,f);return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" class="rd"/>`;}).join('')}
+    ${lab}</svg><p class="rules" style="margin:8px 0 0;text-align:center;font-size:12px">和同桌其他三人比較，越外圈越強</p></div>`;
+}
 function renderStats(g,r){
   const P=g.players, {S,B,hands,draws}=statsOf(g,r);
+  const R=radarData(S,hands,r.scores);
   const mx=f=>Math.max(...S.map(f));
   const crown=(v,m)=>v>0&&v===m?'<span class="cr" aria-label="最多">👑</span>':'';
   const mw=mx(s=>s.win), mt=mx(s=>s.ts), md=mx(s=>s.deal);
   $('#tab-stats').innerHTML=`<div class="shbar"><button class="btn" id="shareRes">分享賽果</button></div>
   ${P.map((p,i)=>{const s=S[i];return `<div class="pcard"><div class="ph">${av(g,i)}<span class="pn">${esc(p)}</span><div class="badges">${B[i].map(b=>`<span class="bdg">${b}</span>`).join('')}</div></div>
     <div class="pnums"><div><b>${s.win}${crown(s.win,mw)}</b><span>胡牌</span></div><div><b>${s.ts}${crown(s.ts,mt)}</b><span>自摸</span></div><div><b>${s.deal}${crown(s.deal,md)}</b><span>放槍</span></div></div>
-    <div class="pfoot"><span>總分 <b class="num ${cls(r.scores[i])}">${esc(fmt(r.scores[i]))}</b></span><span>平均 ${s.win?(s.tai/s.win).toFixed(1):'—'} 台</span><span>最大 ${s.max||'—'}${s.max?' 台':''}</span>${s.streak?`<span>最多連 ${s.streak} 莊</span>`:''}${s.fake?`<span>詐胡 ${s.fake}</span>`:''}</div>${favRows(s)}</div>`;}).join('')}
+    <div class="pfoot"><span>總分 <b class="num ${cls(r.scores[i])}">${esc(fmt(r.scores[i]))}</b></span><span>平均 ${s.win?(s.tai/s.win).toFixed(1):'—'} 台</span><span>最大 ${s.max||'—'}${s.max?' 台':''}</span>${s.streak?`<span>最多連 ${s.streak} 莊</span>`:''}${s.fake?`<span>詐胡 ${s.fake}</span>`:''}</div>
+    <details class="more" data-more="${i}" ${moreOpen.has(i)?'open':''}><summary>詳細數據</summary>${radar(i,R,P)}${favRows(s)}</details></div>`;}).join('')}
   ${S.some(s=>Object.keys(s.ronT).length+Object.keys(s.tsT).length)?'':`<p class="rules">想看每個人最常胡、自摸、放槍哪張牌，記一局時選一下「胡哪一張」就會開始統計。</p>`}
   <p class="rules">共 ${hands} 局，流局 ${draws} 次。</p>
   ${r.jiangs.length>1?`<div class="sub2">每一將小計</div><div class="scroll"><table class="stats"><thead><tr><th>將</th>${P.map(p=>`<th>${esc(p)}</th>`).join('')}</tr></thead><tbody>${r.jiangs.map(j=>`<tr><td>第 ${j.n} 將</td>${j.scores.map(v=>`<td class="num ${cls(v)}">${esc(fmt(v))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}`;
+  document.querySelectorAll('#tab-stats details.more').forEach(d=>d.addEventListener('toggle',()=>{const i=+d.dataset.more; d.open?moreOpen.add(i):moreOpen.delete(i);}));
   $('#shareRes').onclick=async()=>{
     const lines=[`🀄【${g.name||'牌局'}】戰績・共 ${hands} 局`,...P.map((p,i)=>{const s=S[i];return `${p}：${fmt(r.scores[i])}｜胡${s.win} 自摸${s.ts} 放槍${s.deal}${B[i].length?'｜'+B[i].join('、'):''}`;}),'—— 結算 ——',...settle(r.scores).map(t=>`${P[t.f]} → ${P[t.t]}：NT$${t.a}${fxOn()?`（≈ ${gbp(t.a,FX.get().rate)}）`:''}`)];
     const txt=lines.join('\n');
