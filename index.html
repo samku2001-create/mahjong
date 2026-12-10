@@ -126,10 +126,10 @@ button{cursor:pointer}
 .state{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin:14px 0 10px;font-size:15px}
 .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 11px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-size:14px;white-space:nowrap}
 .chip.r{background:var(--acc);color:#fff;border-color:transparent;font-weight:700}
-.table{position:relative;aspect-ratio:1/1.32;max-height:600px;margin:6px auto 16px;width:100%}
+.table{position:relative;aspect-ratio:1/1.5;max-height:680px;margin:6px auto 16px;width:100%}
 .topact{margin-top:4px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.topact .btn{min-height:44px;font-size:14px;padding:0 6px}
 .scope{display:flex;justify-content:center;margin:10px 0 0}.scope .mode button{min-height:36px;padding:0 16px;font-size:14px}
-.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:8px;text-align:center;z-index:1}
+.mid{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:8px;text-align:center;z-index:1}
 .mid .rw{font:900 clamp(24px,7vw,34px)/1 "Noto Serif TC",serif;color:var(--ink)}
 .mid .sub{font-size:12px;color:var(--mute)}
 .drawbtn{min-height:44px;padding:0 22px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:700;font-size:15px}
@@ -142,9 +142,31 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 .seat .nm{font:700 15px/1.25 "Noto Serif TC",serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seat .wd{position:absolute;top:-10px;left:-8px;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #8a2b2b;font:900 15px/26px "Noto Serif TC",serif;color:#1b2520}
 .seat.dl .wd{background:#c8282e;color:#fff;border-color:#c8282e}
-.seat .sc{font:900 clamp(18px,5.4vw,28px)/1.15 "Noto Serif TC",serif}
+.seat .sc{font:900 clamp(26px,8vw,38px)/1.1 "Noto Serif TC",serif}
+.seat.main{width:66%;max-width:330px;padding:12px 12px 12px;border-radius:18px}
+.seat.main .av.md{width:76px;height:76px;font-size:46px}
+.seat.main .nm span{font-size:18px}
+.seat.main .sc{font-size:clamp(34px,10.5vw,48px)}
+.mst{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px;padding-top:6px;border-top:1px dashed #d8cfb6;font-size:11px;color:#5b6159}
+.mst b{display:block;font:800 17px/1.1 "Noto Sans TC",sans-serif;color:#1b2520}
 .seat .sc.pos{color:#1f7a4f}.seat .sc.neg{color:#c8282e}
 .seat .nm,.seat .sc{position:relative;z-index:1}
+.scene{position:absolute;inset:0;z-index:0;overflow:hidden;opacity:0;transition:opacity .5s;pointer-events:none}
+#game.p0.beach .scene,#game.p0.sea .scene{opacity:1}
+#game.beach .scene{background:linear-gradient(180deg,#8fd3f4 0%,#d3f0fb 30%,#76c4e5 30%,#4eaed8 36%,#f5e0a8 36%,#e7c27a 100%)}
+#game.beach .sun{position:absolute;top:calc(74px + env(safe-area-inset-top));right:4%;width:64px;height:64px;border-radius:50%;background:#ffd34d;box-shadow:0 0 0 14px rgba(255,211,77,.3),0 0 0 30px rgba(255,211,77,.12);animation:sun 3s ease-in-out infinite alternate}
+#game.beach .wv{position:absolute;left:-10%;width:130%;top:35%;height:10px;background:radial-gradient(12px 6px at 12px 0,transparent 60%,#eaf8ff 62%,transparent 76%) 0 0/24px 10px repeat-x;animation:wave 5s linear infinite}
+#game.beach .wv.w2{top:37.5%;opacity:.6;animation-duration:7s}
+#game.sea .scene{background:linear-gradient(180deg,#6cc6ec 0%,#2d8dc2 22%,#17669a 55%,#0b3d62 100%)}
+#game.sea .wv{position:absolute;left:-20%;width:150%;top:0;height:22px;background:radial-gradient(18px 12px at 18px 0,#c9ecfb 55%,transparent 60%) 0 0/36px 18px repeat-x;animation:wave 4s linear infinite}
+#game.sea .wv.w2{top:10px;opacity:.35;animation-duration:6s;animation-direction:reverse}
+#game.sea .scene b{position:absolute;bottom:-14px;width:10px;height:10px;border-radius:50%;border:2px solid rgba(255,255,255,.6);animation:bubu 6s ease-in infinite}
+#game.sea .scene b:nth-of-type(1){left:8%}#game.sea .scene b:nth-of-type(2){left:22%;width:6px;height:6px;animation-delay:1.2s}#game.sea .scene b:nth-of-type(3){left:37%;animation-delay:2.6s}#game.sea .scene b:nth-of-type(4){left:51%;width:14px;height:14px;animation-delay:.6s}#game.sea .scene b:nth-of-type(5){left:64%;width:7px;height:7px;animation-delay:3.3s}#game.sea .scene b:nth-of-type(6){left:76%;animation-delay:1.9s}#game.sea .scene b:nth-of-type(7){left:88%;width:6px;height:6px;animation-delay:4.1s}#game.sea .scene b:nth-of-type(8){left:95%;width:12px;height:12px;animation-delay:2.2s}
+@keyframes bubu{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translateY(-110vh);opacity:0}}
+#game.beach .pane[data-pane="0"],#game.sea .pane[data-pane="0"]{background:transparent}
+#game.sea .mid .rw{color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35)}
+#game.beach .mid .rw{color:#1b2520}
+#game.sea .pane[data-pane="0"] .rules{color:#e6f4fb}
 .sfx{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
 .seat.beach .sfx{background:linear-gradient(180deg,#9bd8f5 0%,#d6f0fb 46%,#7cc8e6 46%,#7cc8e6 50%,#f4dfa6 50%,#e9c983 100%)}
 .seat.beach .sfx::before{content:"";position:absolute;top:8px;right:12px;width:22px;height:22px;border-radius:50%;background:#ffd34d;box-shadow:0 0 0 6px rgba(255,211,77,.35);animation:sun 3s ease-in-out infinite alternate}
@@ -162,15 +184,24 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 @keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-140px);opacity:0}}
 @keyframes sun{to{box-shadow:0 0 0 11px rgba(255,211,77,.15)}}
 .seat .dlb{position:absolute;top:-10px;right:-8px;background:var(--gold);color:#3a2600;font-size:12px;font-weight:900;border-radius:99px;padding:2px 8px;white-space:nowrap}
-.s0{left:50%;top:86%}.s1{left:82%;top:50%}.s2{left:50%;top:14%}.s3{left:18%;top:50%}
+.s0{left:50%;top:80%}.s1{left:82%;top:44%}.s2{left:50%;top:13%}.s3{left:18%;top:44%}
 @media(max-width:420px){.s1{left:82%}.s3{left:18%}.seat{width:35%;padding:8px 6px}.felt .sub{font-size:11px}}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .ingame{overflow:hidden;background:var(--card);height:100vh;height:100lvh;display:flex;flex-direction:column;min-height:0}
-.ingame .top{position:relative;flex:none}
+.ingame .top{display:none}
+#game{position:relative}
+.gbar{position:relative;z-index:2;display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left))}
+.gsp{flex:1}
+.gi{width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(255,255,255,.78);color:#1b2520;box-shadow:0 2px 8px rgba(0,0,0,.12);flex:none}
+.gi svg{width:22px;height:22px}
+.gi:disabled{opacity:.4}
+:root[data-theme=dark] #game:not(.p0) .gi,:root[data-theme=dark] #game.p0:not(.beach):not(.sea) .gi{background:var(--card);color:var(--ink)}
+.pager,.bnav{position:relative;z-index:1}
 .ingame .wrap{flex:1;min-height:0;display:flex;flex-direction:column;max-width:none;width:100%}
 .ingame #home{display:none}
 .ingame .wrap{padding:0}
 #game{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--bg)}
+.pane:not([data-pane="0"]){background:var(--bg)}
 .pager{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .pager::-webkit-scrollbar{display:none}
 .pane{flex:0 0 100%;width:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
@@ -179,7 +210,7 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 .bnav button{background:none;border:0;display:grid;justify-items:center;gap:2px;min-height:52px;font-size:11px;font-weight:700;color:var(--mute);padding:4px 0}
 .bnav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .bnav button[aria-current=page]{color:var(--acc)}
-.ingame #status{position:fixed;left:12px;right:12px;top:calc(var(--toph,64px) + 8px);z-index:8;margin:0;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.ingame #status{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 60px);z-index:8;margin:0;box-shadow:0 6px 18px rgba(0,0,0,.15)}
 .tai button:disabled{opacity:.3}
 .calc .hand{display:flex;flex-wrap:wrap;gap:4px;min-height:52px;padding:8px;background:var(--card);border:1px dashed var(--line);border-radius:14px}
 .calc .hand button,.calc .tl{min-width:30px;width:30px;min-height:42px;border-radius:7px;border:1px solid #cfc6aa;background:var(--tile);color:#1b2520;font:700 13px/1.05 "Noto Serif TC",serif;padding:2px 0;border-bottom:3px solid var(--felt);display:inline-grid;place-items:center}
@@ -334,13 +365,18 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 .exsel{min-height:52px;width:100%;max-width:220px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:700 20px "Noto Sans TC",sans-serif}
 </style>
 <section id="game" class="hide">
+  <div class="scene" id="scene" aria-hidden="true"><i class="sun"></i><i class="wv"></i><i class="wv w2"></i><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div>
+  <div class="gbar">
+    <button class="gi" id="gBack" aria-label="回到牌局列表"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="gi" id="undoBtn" aria-label="復原上一局" title="復原上一局"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="gi" id="seatBtn" aria-label="換位／換起莊" title="換位／換起莊"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v14"/><path d="M3 14l4 4 4-4"/><path d="M17 20V6"/><path d="M13 10l4-4 4 4"/></svg></button>
+    <button class="gi" id="jiangBtn" aria-label="開下一將" title="開下一將"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l8 7-8 7z"/><path d="M19 5v14"/></svg></button>
+    <span class="gsp"></span>
+    <button class="gi" id="gShare" aria-label="邀請牌友"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+    <button class="gi" id="gTheme" aria-label="選擇主題顏色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8" cy="10" r="1.3" fill="currentColor"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><circle cx="16" cy="10" r="1.3" fill="currentColor"/><path d="M12 21a2.5 2.5 0 010-5h2a3 3 0 003-3"/></svg></button>
+  </div>
   <div class="pager" id="pager">
     <div class="pane" data-pane="0"><div class="pin">
-      <div class="topact">
-        <button class="btn ghost" id="undoBtn">↶ 復原上一局</button>
-        <button class="btn ghost" id="seatBtn">換位／起莊</button>
-        <button class="btn ghost" id="jiangBtn">開下一將</button>
-      </div>
       <div class="scope"><div class="mode" id="scopeSel"><button data-sc="all">全部累計</button><button data-sc="jiang">本將分數</button></div></div>
       <div id="banner"></div>
       <div class="table" id="table"></div>
@@ -653,9 +689,11 @@ if('serviceWorker' in navigator&&location.protocol!=='file:'){window.addEventLis
 function route(){ const m=location.hash.match(/^#g-([A-Za-z0-9]+)$/); cur=m?m[1]:null; renderAll(); window.scrollTo(0,0); }
 window.addEventListener('hashchange',route);
 $('#backBtn').onclick=()=>{location.hash='';};
+$('#gBack').onclick=()=>{location.hash='';};
+$('#gTheme').onclick=()=>themeSheet();
 $('#joinBtn').onclick=()=>joinCode($('#joinIn').value);
 $('#joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode($('#joinIn').value);});
-$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v16）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v16）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
+$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v17）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v17）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
 renderInstall();
 
 /* ---------- scoring engine: replay every hand from the start ---------- */
@@ -732,7 +770,7 @@ function renderAll(){
   $('#shareBtn').classList.toggle('hide',!g);
   $('#topTitle').textContent=g?(g.name||'牌局'):'麻將計分';
   const was=document.body.classList.contains('ingame');
-  document.body.classList.toggle('ingame',!!g); setTopH();
+  document.body.classList.toggle('ingame',!!g); setTopH(); if(!g)$('#game').classList.remove('beach','sea');
   if(g&&!was){requestAnimationFrame(()=>goPane(paneIdx,false)); loadFx(false);}
   $('#newBtn').classList.toggle('hide',!canWrite);
   g?renderGame(g):renderHome();
@@ -758,10 +796,14 @@ function renderGame(g){
   $('#banner').innerHTML=done&&canWrite?`<div class="banner"><span>第 ${r.jiang} 將（東南西北四圈）打完了！</span><button class="btn" id="bnJ">開第 ${r.jiang+1} 將</button></div>`:done?`<div class="banner">第 ${r.jiang} 將打完了</div>`:'';
   if($('#bnJ'))$('#bnJ').onclick=()=>jiangSheet(g);
   const scope=LS.get('mj.scope','all'), sc=scope==='jiang'?r.js:r.scores;
+  const ST=statsOf(g,r).S;
+  const mainStats=p=>{const t=ST[p]; return `<div class="mst"><span><b>${t.win}</b>胡</span><span><b>${t.ts}</b>自摸</span><span><b>${t.deal}</b>放槍</span><span><b>${t.win?(t.tai/t.win).toFixed(1):'—'}</b>均台</span></div>`;};
   if(g.meReset&&LS.get('mj.meT.'+g.id,0)<g.meReset&&LS.get('mj.me.'+g.id,null)!=null){ LS.set('mj.me.'+g.id,null); }
   const me=LS.get('mj.me.'+g.id,null), meSeat=(me!=null&&me>=0)?r.seats.indexOf(me):0, js=r.jiangs[r.jiangs.length-1].start;
   $('#table').innerHTML=`<div class="mid"><div class="rw">${esc(WIND[r.round%4])}風圈</div><button class="drawbtn" id="drawBtn">流局</button></div>`+
-    r.seats.map((p,s)=>{const isD=s===r.ds;return `<button class="seat s${(s-Math.max(0,meSeat)+4)%4} ${isD?'dl':''} ${sc[p]>0?'beach':sc[p]<0?'sea':''}" data-win="${p}" aria-label="${esc(P[p])} 胡牌，記一局">${sc[p]>0?'<span class="sfx"><i></i></span>':sc[p]<0?'<span class="sfx"><i></i><b></b><b></b><b></b><b></b></span>':''}${s===js?'<span class="qz">起莊</span>':''}<span class="wd">${WIND[(s-r.ds+4)%4]}</span>${isD?`<span class="dlb">莊${r.streak?' 連'+r.streak:''}</span>`:''}<div class="nm">${av(g,p,'md')}<span>${esc(P[p])}</span></div><div class="sc num ${cls(sc[p])}">${esc(fmt(sc[p]))}</div></button>`;}).join('');
+    r.seats.map((p,s)=>{const isD=s===r.ds;const pos=(s-Math.max(0,meSeat)+4)%4; return `<button class="seat s${pos} ${isD?'dl':''} ${pos===0?'main':''}" data-win="${p}" aria-label="${esc(P[p])} 胡牌，記一局">${s===js?'<span class="qz">起莊</span>':''}<span class="wd">${WIND[(s-r.ds+4)%4]}</span>${isD?`<span class="dlb">莊${r.streak?' 連'+r.streak:''}</span>`:''}<div class="nm">${av(g,p,'md')}<span>${esc(P[p])}</span></div><div class="sc num ${cls(sc[p])}">${esc(fmt(sc[p]))}</div>${pos===0?mainStats(p):''}</button>`;}).join('');
+  const mainP=r.seats[Math.max(0,meSeat)], mv=sc[mainP];
+  const gm=$('#game'); gm.classList.toggle('beach',mv>0); gm.classList.toggle('sea',mv<0);
   document.querySelectorAll('#scopeSel [data-sc]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.sc===scope); b.onclick=()=>{LS.set('mj.scope',b.dataset.sc); renderAll();};});
   $('#table').querySelectorAll('[data-win]').forEach(b=>b.onclick=()=>recordSheet(g,null,+b.dataset.win));
   $('#drawBtn').onclick=()=>confirmSheet(`確定第 ${r.no+1} 局流局嗎？${(g.opts||{}).drawStay!==false?`莊家 ${P[r.dealer]} 會連莊。`:'莊家會下莊。'}`,'流局',()=>{const ng={...g,hands:[...(g.hands||[]),{t:'draw',ts:Date.now()}]}; local(ng); save(ng);});
@@ -1043,7 +1085,7 @@ function fixViewport(){ if(!document.body.classList.contains('ingame'))return; w
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden)setTimeout(fixViewport,60); });
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>setTimeout(fixViewport,60));
 window.addEventListener('resize',()=>{setTopH(); if(document.body.classList.contains('ingame'))goPane(paneIdx,false);});
-function markNav(){ document.querySelectorAll('.bnav [data-go]').forEach(b=>{ if(+b.dataset.go===paneIdx)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); }
+function markNav(){ const gm=document.getElementById('game'); if(gm)gm.classList.toggle('p0',paneIdx===0); document.querySelectorAll('.bnav [data-go]').forEach(b=>{ if(+b.dataset.go===paneIdx)b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); }
 function goPane(i,smooth=true){ paneIdx=Math.max(0,Math.min(5,i)); LS.set('mj.pane',paneIdx); markNav(); pager.scrollTo({left:paneIdx*pager.clientWidth,behavior:smooth?'smooth':'auto'}); }
 document.querySelectorAll('.bnav [data-go]').forEach(b=>b.onclick=()=>goPane(+b.dataset.go));
 let scT=null;
@@ -1069,6 +1111,7 @@ function copyFallback(txt){ openSheet(`<h3>複製戰績<button data-close aria-l
 
 
 $('#shareBtn').onclick=()=>{const g=games.find(x=>x.id===cur); if(g)shareSheet(g);};
+$('#gShare').onclick=()=>{const g=games.find(x=>x.id===cur); if(g)shareSheet(g);};
 function shareSheet(g){
   const url=location.origin+location.pathname+'?t='+g.id;
   panel.scrollTop=0;
