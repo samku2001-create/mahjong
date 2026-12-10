@@ -35,7 +35,7 @@ button{cursor:pointer}
 .serif{font-family:"Noto Serif TC",serif}
 .wrap{max-width:560px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right)) calc(120px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.pos{color:var(--red)}.neg{color:var(--grn)}
+.pos{color:var(--grn)}.neg{color:var(--red)}
 .hide{display:none!important}
 .scroll{overflow-x:auto}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -143,7 +143,24 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 .seat .wd{position:absolute;top:-10px;left:-8px;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid #8a2b2b;font:900 15px/26px "Noto Serif TC",serif;color:#1b2520}
 .seat.dl .wd{background:#c8282e;color:#fff;border-color:#c8282e}
 .seat .sc{font:900 clamp(18px,5.4vw,28px)/1.15 "Noto Serif TC",serif}
-.seat .sc.pos{color:#c8282e}.seat .sc.neg{color:#1f7a4f}
+.seat .sc.pos{color:#1f7a4f}.seat .sc.neg{color:#c8282e}
+.seat .nm,.seat .sc{position:relative;z-index:1}
+.sfx{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+.seat.beach .sfx{background:linear-gradient(180deg,#9bd8f5 0%,#d6f0fb 46%,#7cc8e6 46%,#7cc8e6 50%,#f4dfa6 50%,#e9c983 100%)}
+.seat.beach .sfx::before{content:"";position:absolute;top:8px;right:12px;width:22px;height:22px;border-radius:50%;background:#ffd34d;box-shadow:0 0 0 6px rgba(255,211,77,.35);animation:sun 3s ease-in-out infinite alternate}
+.seat.beach .sfx::after{content:"⛱️";position:absolute;left:8px;bottom:4px;font-size:20px;transform:rotate(-8deg)}
+.seat.beach .sfx i{position:absolute;left:-10%;width:120%;top:44%;height:8px;background:radial-gradient(10px 5px at 10px 0,transparent 60%,#e9f8ff 62%,transparent 75%) 0 0/20px 8px repeat-x;animation:wave 4s linear infinite;opacity:.8}
+.seat.sea{color:#fff}
+.seat.sea .sfx{background:linear-gradient(180deg,#5fb8e3 0%,#2a83b8 45%,#155c8a 100%)}
+.seat.sea .sfx i{position:absolute;left:-20%;width:140%;top:-4px;height:16px;background:radial-gradient(14px 9px at 14px 0,#bfe8fb 55%,transparent 60%) 0 0/28px 14px repeat-x;animation:wave 3s linear infinite}
+.seat.sea .sfx b{position:absolute;bottom:-10px;width:7px;height:7px;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);animation:bub 3.4s ease-in infinite}
+.seat.sea .sfx b:nth-child(2){left:18%;animation-delay:.4s}.seat.sea .sfx b:nth-child(3){left:42%;width:5px;height:5px;animation-delay:1.5s}.seat.sea .sfx b:nth-child(4){left:70%;animation-delay:2.3s}.seat.sea .sfx b:nth-child(5){left:86%;width:4px;height:4px;animation-delay:.9s}
+.seat.sea .nm span{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.seat.sea .sc.neg{color:#ffd6d6;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.seat.sea .av{box-shadow:0 0 0 3px rgba(255,255,255,.55)}
+@keyframes wave{to{transform:translateX(28px)}}
+@keyframes bub{0%{transform:translateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(-140px);opacity:0}}
+@keyframes sun{to{box-shadow:0 0 0 11px rgba(255,211,77,.15)}}
 .seat .dlb{position:absolute;top:-10px;right:-8px;background:var(--gold);color:#3a2600;font-size:12px;font-weight:900;border-radius:99px;padding:2px 8px;white-space:nowrap}
 .s0{left:50%;top:86%}.s1{left:82%;top:50%}.s2{left:50%;top:14%}.s3{left:18%;top:50%}
 @media(max-width:420px){.s1{left:82%}.s3{left:18%}.seat{width:35%;padding:8px 6px}.felt .sub{font-size:11px}}
@@ -276,7 +293,7 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 .fvh{font-size:12px;color:var(--mute);font-weight:700}
 .fv{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fvl{min-width:3.2em;text-align:center;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:700;color:#fff}
-.fvl.w{background:var(--red)}.fvl.l{background:var(--grn)}
+.fvl.w{background:var(--grn)}.fvl.l{background:var(--red)}
 .fvt{display:inline-flex;align-items:flex-end;gap:2px}
 .fvt .tile{width:24px;height:32px;padding:1px;display:inline-block;background:#fbfaf6;border:1px solid #d8d0bb;border-bottom:3px solid var(--felt);border-radius:5px}
 .fvt small{font-size:12px;color:var(--mute);font-weight:700}
@@ -302,7 +319,7 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 .mk small{display:block;font:600 10px "Noto Sans TC",sans-serif;color:var(--mute)}
 .rcell b{display:block;font:500 18px/1.2 "Noto Sans TC",sans-serif}
 .chp{display:inline-block;margin-top:4px;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-.chp.w{background:var(--red);color:#fff}.chp.l{background:var(--grn);color:#fff}.chp.d{background:var(--soft,#e8e2cf);color:var(--ink)}.chp.f{background:var(--gold);color:#3a2600}
+.chp.w{background:var(--grn);color:#fff}.chp.l{background:var(--red);color:#fff}.chp.d{background:var(--soft,#e8e2cf);color:var(--ink)}.chp.f{background:var(--gold);color:#3a2600}
 .rdet{padding:4px 10px 12px;background:var(--bg)}
 .rdet .hrow{margin:0}
 .bao{display:inline-block;margin-left:6px;background:var(--gold);color:#3a2600;border-radius:99px;padding:0 8px;font-size:12px;font-weight:700}
@@ -374,7 +391,7 @@ button.seat:active{transform:translate(-50%,-50%) scale(.97)}
 .prev .pl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;font-size:14px}
 .prev .pl div{display:flex;justify-content:space-between;gap:6px}
 .prev .pl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.prev .p{color:#ffd0d0;font-weight:700}.prev .n{color:#b7f0cf;font-weight:700}
+.prev .p{color:#b7f0cf;font-weight:700}.prev .n{color:#ffd0d0;font-weight:700}
 .ok{margin-top:16px}
 .fld{display:grid;gap:6px;margin-top:8px}
 .fld input,.fld select{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:0 12px;font-size:16px;width:100%}
@@ -405,7 +422,7 @@ textarea.cp{width:100%;min-height:160px;border-radius:12px;border:1.5px solid va
 {
 const WIND=['東','南','西','北'];
 const PRESETS=[[30,10],[50,20],[100,20],[100,30],[100,50],[200,50],[300,100],[500,100]];
-const TW=[['門清',1,1],['獨聽',1,1],['正花',1,2],['花槓',2,2],['三元刻',1,3],['圈風刻',1,1],['門風刻',1,1],['槓上開花',1,1],['海底撈月',1,1],['搶槓',1,1],['平胡',2,1],['全求人',2,1],['三暗刻',2,1],['碰碰胡',4,1],['混一色',4,1],['小三元',4,1],['四暗刻',5,1],['清一色',8,1],['大三元',8,1],['五暗刻',8,1],['小四喜',8,1],['八仙過海',8,1],['七搶一',8,1],['大四喜',16,1],['字一色',16,1],['地胡',16,1],['天胡',24,1]];
+const TW=[['門清',1,1],['獨聽',1,1],['正花',1,2],['花槓',2,2],['紅中刻',1,1],['青發刻',1,1],['白板刻',1,1],['圈風刻',1,1],['門風刻',1,1],['槓上開花',1,1],['海底撈月',1,1],['搶槓',1,1],['平胡',2,1],['全求人',2,1],['三暗刻',2,1],['碰碰胡',4,1],['混一色',4,1],['小三元',4,1],['四暗刻',5,1],['清一色',8,1],['大三元',8,1],['五暗刻',8,1],['小四喜',8,1],['八仙過海',8,1],['七搶一',8,1],['大四喜',16,1],['字一色',16,1],['地胡',16,1],['天胡',24,1]];
 const MIJI=['MIJI',8,1]; // 美麻：8 張以內聽牌（含天聽、地聽），不另外加台
 const US=[MIJI,...TW.filter(r=>r[0]!=='天胡')];
 const ALL=[MIJI,...TW.filter(r=>r[0]!=='地胡')]; // 台麻＋美麻合併，保留 MIJI，取消地胡、河底撈魚
@@ -423,10 +440,10 @@ const okTable=t=>Array.isArray(t)&&t.length&&t.every(r=>Array.isArray(r)&&typeof
 const DROP=m=>r=>r[0]!=='河底撈魚'&&!(m==='us'&&r[0]==='天胡');
 function table(){ return ALL; }
 const CONFLICTS=[
- ['平胡',['碰碰胡','三暗刻','四暗刻','五暗刻','正花','花槓','三元刻','圈風刻','門風刻','小三元','大三元','小四喜','大四喜','字一色','混一色','八仙過海','七搶一','獨聽','全求人','槓上開花','海底撈月','天胡']],
- ['清一色',['混一色','字一色','三元刻','圈風刻','門風刻','小三元','大三元','小四喜','大四喜']],
+ ['平胡',['碰碰胡','三暗刻','四暗刻','五暗刻','正花','花槓','紅中刻','青發刻','白板刻','圈風刻','門風刻','小三元','大三元','小四喜','大四喜','字一色','混一色','八仙過海','七搶一','獨聽','全求人','槓上開花','海底撈月','天胡']],
+ ['清一色',['混一色','字一色','紅中刻','青發刻','白板刻','圈風刻','門風刻','小三元','大三元','小四喜','大四喜']],
  ['混一色',['字一色']],
- ['小三元',['大三元','三元刻']],['大三元',['三元刻']],
+ ['小三元',['大三元']],['大三元',['紅中刻','青發刻','白板刻']],
  ['小四喜',['大四喜','圈風刻','門風刻']],['大四喜',['圈風刻','門風刻']],
  ['三暗刻',['四暗刻','五暗刻']],['四暗刻',['五暗刻']],
  ['門清',['全求人']],['全求人',['獨聽','槓上開花','海底撈月','天胡','三暗刻','四暗刻','五暗刻']],
@@ -638,7 +655,7 @@ window.addEventListener('hashchange',route);
 $('#backBtn').onclick=()=>{location.hash='';};
 $('#joinBtn').onclick=()=>joinCode($('#joinIn').value);
 $('#joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')joinCode($('#joinIn').value);});
-$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v15）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v15）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
+$('#modeNote').innerHTML=CLOUD?'雲端同步已開啟（v16）：開新牌局後按右上角的分享鈕，把桌號或連結傳給另外三家。<a href="setup.html" style="color:inherit">設定說明</a>':'目前是<b>單機模式</b>（v16）：資料只存在這支手機。要讓四家同步看分數，請照<a href="setup.html" style="color:inherit">設定說明</a>設定 Firebase（config.js）。';
 renderInstall();
 
 /* ---------- scoring engine: replay every hand from the start ---------- */
@@ -744,7 +761,7 @@ function renderGame(g){
   if(g.meReset&&LS.get('mj.meT.'+g.id,0)<g.meReset&&LS.get('mj.me.'+g.id,null)!=null){ LS.set('mj.me.'+g.id,null); }
   const me=LS.get('mj.me.'+g.id,null), meSeat=(me!=null&&me>=0)?r.seats.indexOf(me):0, js=r.jiangs[r.jiangs.length-1].start;
   $('#table').innerHTML=`<div class="mid"><div class="rw">${esc(WIND[r.round%4])}風圈</div><button class="drawbtn" id="drawBtn">流局</button></div>`+
-    r.seats.map((p,s)=>{const isD=s===r.ds;return `<button class="seat s${(s-Math.max(0,meSeat)+4)%4} ${isD?'dl':''}" data-win="${p}" aria-label="${esc(P[p])} 胡牌，記一局">${s===js?'<span class="qz">起莊</span>':''}<span class="wd">${WIND[(s-r.ds+4)%4]}</span>${isD?`<span class="dlb">莊${r.streak?' 連'+r.streak:''}</span>`:''}<div class="nm">${av(g,p,'md')}<span>${esc(P[p])}</span></div><div class="sc num ${cls(sc[p])}">${esc(fmt(sc[p]))}</div></button>`;}).join('');
+    r.seats.map((p,s)=>{const isD=s===r.ds;return `<button class="seat s${(s-Math.max(0,meSeat)+4)%4} ${isD?'dl':''} ${sc[p]>0?'beach':sc[p]<0?'sea':''}" data-win="${p}" aria-label="${esc(P[p])} 胡牌，記一局">${sc[p]>0?'<span class="sfx"><i></i></span>':sc[p]<0?'<span class="sfx"><i></i><b></b><b></b><b></b><b></b></span>':''}${s===js?'<span class="qz">起莊</span>':''}<span class="wd">${WIND[(s-r.ds+4)%4]}</span>${isD?`<span class="dlb">莊${r.streak?' 連'+r.streak:''}</span>`:''}<div class="nm">${av(g,p,'md')}<span>${esc(P[p])}</span></div><div class="sc num ${cls(sc[p])}">${esc(fmt(sc[p]))}</div></button>`;}).join('');
   document.querySelectorAll('#scopeSel [data-sc]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.sc===scope); b.onclick=()=>{LS.set('mj.scope',b.dataset.sc); renderAll();};});
   $('#table').querySelectorAll('[data-win]').forEach(b=>b.onclick=()=>recordSheet(g,null,+b.dataset.win));
   $('#drawBtn').onclick=()=>confirmSheet(`確定第 ${r.no+1} 局流局嗎？${(g.opts||{}).drawStay!==false?`莊家 ${P[r.dealer]} 會連莊。`:'莊家會下莊。'}`,'流局',()=>{const ng={...g,hands:[...(g.hands||[]),{t:'draw',ts:Date.now()}]}; local(ng); save(ng);});
